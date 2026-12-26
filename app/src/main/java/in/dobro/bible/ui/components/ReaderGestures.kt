@@ -24,10 +24,10 @@ private enum class TwoFingerKind {
 
 /**
  * Единый обработчик жестов полотна чтения:
- * - 1 палец горизонтально вправо  -> следующая глава
- * - 1 палец горизонтально влево   -> предыдущая глава
- * - 2 пальца горизонтально вправо -> следующая книга
- * - 2 пальца горизонтально влево  -> предыдущая книга
+ * - 1 палец горизонтально влево   -> следующая глава
+ * - 1 палец горизонтально вправо  -> предыдущая глава
+ * - 2 пальца горизонтально влево  -> следующая книга
+ * - 2 пальца горизонтально вправо -> предыдущая книга
  * - 2 пальца свести/развести      -> плавное изменение размера шрифта (pinch-to-zoom)
  *
  * Вертикальный скролл и обычные тапы по стихам не затрагиваются и передаются в LazyColumn.
@@ -83,7 +83,7 @@ fun Modifier.readerGestures(
                     if (lockedOneFingerHorizontal && !wasTwoFinger && !oneFingerSwiped &&
                         abs(lastDx) >= chapterSwipeThresholdPx
                     ) {
-                        if (lastDx > 0f) nextChapterState() else prevChapterState()
+                        if (lastDx < 0f) nextChapterState() else prevChapterState()
                     }
                     break
                 }
@@ -134,7 +134,7 @@ fun Modifier.readerGestures(
                             TwoFingerKind.BOOK_SWIPE -> {
                                 if (!bookSwiped) {
                                     bookSwiped = true
-                                    if (panX > 0f) nextBookState() else prevBookState()
+                                    if (panX < 0f) nextBookState() else prevBookState()
                                 }
                             }
                             TwoFingerKind.NONE -> Unit
@@ -165,7 +165,7 @@ fun Modifier.readerGestures(
                         p.consume()
                         if (!oneFingerSwiped && abs(dx) >= chapterSwipeThresholdPx * 1.6f) {
                             oneFingerSwiped = true
-                            if (dx > 0f) nextChapterState() else prevChapterState()
+                            if (dx < 0f) nextChapterState() else prevChapterState()
                         }
                     }
                 }

@@ -251,8 +251,8 @@ fun SearchScreen(
                         }
                         Text(
                             text = annotated,
-                            fontSize = settings.fontSizeSp.coerceIn(13f, 19f).sp,
-                            lineHeight = (settings.fontSizeSp.coerceIn(13f, 19f) * 1.45f).sp,
+                            fontSize = settings.fontSizeSp.coerceIn(14f, 22f).sp,
+                            lineHeight = (settings.fontSizeSp.coerceIn(14f, 22f) * 1.45f).sp,
                             fontFamily = bodyFont,
                             color = palette.textPrimary,
                         )

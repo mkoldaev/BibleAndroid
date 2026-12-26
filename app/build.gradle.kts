@@ -31,7 +31,9 @@ val langConfig: Map<String, Any> = run {
 
 val resolvedAppId = (project.findProperty("APP_ID") as String?)
     ?: (langConfig["applicationId"] as String)
+// Короткое название для иконки в лаунчере Android (например, "Библия", "Holy Bible", "Biblija")
 val resolvedAppName = (project.findProperty("APP_NAME") as String?)
+    ?: (langConfig["iconLabel"] as String?)
     ?: (langConfig["appName"] as String)
 val resolvedVersionCode = (project.findProperty("VERSION_CODE") as String?)?.toIntOrNull()
     ?: (langConfig["versionCode"] as Number).toInt()
@@ -46,16 +48,33 @@ fun escapeAndroidString(value: String): String = value
     .replace("<", "&lt;")
     .replace(">", "&gt;")
 
-// Конфигурация подписи (signing.properties или переменные окружения)
+// Читаем .env (если существует локально) + signing.properties + переменные окружения
+fun loadDotEnv(file: File): Map<String, String> {
+    if (!file.exists()) return emptyMap()
+    val map = mutableMapOf<String, String>()
+    file.readLines(Charsets.UTF_8).forEach { raw ->
+        val line = raw.trim()
+        if (line.isEmpty() || line.startsWith("#")) return@forEach
+        val eq = line.indexOf('=')
+        if (eq > 0) {
+            val k = line.substring(0, eq).trim()
+            val v = line.substring(eq + 1).trim().removeSurrounding("\"").removeSurrounding("'")
+            if (k.isNotEmpty()) map[k] = v
+        }
+    }
+    return map
+}
+
+val dotEnv = loadDotEnv(rootProject.file(".env"))
 val signingProps = Properties().apply {
     val f = rootProject.file("signing.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
-val ksPath: String? = System.getenv("KEYSTORE_PATH") ?: signingProps.getProperty("storeFile")
-val ksPass: String? = System.getenv("KEYSTORE_PASSWORD") ?: signingProps.getProperty("storePassword")
-val ksAlias: String? = System.getenv("KEY_ALIAS") ?: signingProps.getProperty("keyAlias")
-val ksKeyPass: String? = System.getenv("KEY_PASSWORD") ?: signingProps.getProperty("keyPassword")
-val hasReleaseSigning = !ksPath.isNullOrBlank() && !ksPass.isNullOrBlank() && !ksAlias.isNullOrBlank()
+val ksPath: String? = System.getenv("KEYSTORE_PATH") ?: dotEnv["KEYSTORE_PATH"] ?: signingProps.getProperty("storeFile")
+val ksPass: String? = System.getenv("KEYSTORE_PASSWORD") ?: dotEnv["KEYSTORE_PASSWORD"] ?: signingProps.getProperty("storePassword")
+val ksAlias: String? = System.getenv("KEY_ALIAS") ?: dotEnv["KEY_ALIAS"] ?: signingProps.getProperty("keyAlias")
+val ksKeyPass: String? = System.getenv("KEY_PASSWORD") ?: dotEnv["KEY_PASSWORD"] ?: signingProps.getProperty("keyPassword")
+val hasReleaseSigning = !ksPath.isNullOrBlank() && !ksPass.isNullOrBlank() && !ksAlias.isNullOrBlank() && rootProject.file(ksPath).exists()
 
 // Маппинг нестандартных кодов из BibleXML в Android BCP-47 locale для фильтрации ресурсов
 val androidLocaleMap = mapOf(

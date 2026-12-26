@@ -87,8 +87,8 @@ data class ReaderSettings(
     val themeMode: ReaderThemeMode = ReaderThemeMode.SYSTEM,
 ) {
     companion object {
-        const val DEFAULT_FONT_SIZE_SP = 17f
-        const val MIN_FONT_SIZE_SP = 13f
-        const val MAX_FONT_SIZE_SP = 36f
+        const val DEFAULT_FONT_SIZE_SP = 21f
+        const val MIN_FONT_SIZE_SP = 14f
+        const val MAX_FONT_SIZE_SP = 40f
     }
 }
