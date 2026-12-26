@@ -1,0 +1,25 @@
+# Gradle / Android
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.cxx/
+
+# Signing & Secrets (НИКОГДА не коммитить!)
+*.jks
+*.keystore
+signing.properties
+play-service-account.json
+google-services.json
+
+# Generated caches & artifacts
+.cache/
+dist/
+app/src/main/assets/bible.db
+__pycache__/
+*.pyc
+.DS_Store

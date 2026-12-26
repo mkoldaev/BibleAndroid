@@ -1,0 +1,251 @@
+package `in`.dobro.bible
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import `in`.dobro.bible.data.BibleMeta
+import `in`.dobro.bible.data.BibleRepository
+import `in`.dobro.bible.data.Book
+import `in`.dobro.bible.data.Bookmark
+import `in`.dobro.bible.data.ChapterPage
+import `in`.dobro.bible.data.PreferencesStore
+import `in`.dobro.bible.data.ReaderFontFamily
+import `in`.dobro.bible.data.ReaderSettings
+import `in`.dobro.bible.data.ReaderThemeMode
+import `in`.dobro.bible.data.SearchHit
+import `in`.dobro.bible.data.SearchScope
+import `in`.dobro.bible.data.Verse
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class BibleUiState(
+    val isLoading: Boolean = true,
+    val meta: BibleMeta? = null,
+    val books: List<Book> = emptyList(),
+    val pages: List<ChapterPage> = emptyList(),
+    val currentPageIndex: Int = 0,
+    val settings: ReaderSettings = ReaderSettings(),
+    val bookmarks: List<Bookmark> = emptyList(),
+    val selectedVerseKey: String? = null,
+    val highlightVerseNumber: Int? = null,
+    val highlightTerms: List<String> = emptyList(),
+    val searchQuery: String = "",
+    val searchScope: SearchScope = SearchScope.ALL,
+    val searchResults: List<SearchHit> = emptyList(),
+    val searchHighlightTerms: List<String> = emptyList(),
+    val isSearching: Boolean = false,
+) {
+    val currentPage: ChapterPage? get() = pages.getOrNull(currentPageIndex)
+    val bookmarkedKeys: Set<String> get() = bookmarks.mapTo(HashSet()) { it.key }
+}
+
+class BibleViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repository = BibleRepository(application.applicationContext)
+    private val prefs = PreferencesStore(application.applicationContext)
+
+    private val _uiState = MutableStateFlow(
+        BibleUiState(
+            settings = prefs.loadSettings(),
+            bookmarks = prefs.loadBookmarks(),
+        )
+    )
+    val uiState: StateFlow<BibleUiState> = _uiState.asStateFlow()
+
+    private val chapterCache = LinkedHashMap<Pair<Int, Int>, List<Verse>>(24, 0.75f, true)
+    private var searchJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            val meta = repository.loadMeta()
+            val books = repository.loadBooks()
+            val pages = buildList {
+                for (b in books) {
+                    for (ch in 1..b.chaptersCount) {
+                        add(ChapterPage(b.id, b.name, ch, b.chaptersCount))
+                    }
+                }
+            }
+            val (savedBook, savedChapter) = prefs.loadPosition()
+            val startIndex = pages.indexOfFirst { it.bookId == savedBook && it.chapter == savedChapter }
+                .takeIf { it >= 0 } ?: 0
+
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    meta = meta,
+                    books = books,
+                    pages = pages,
+                    currentPageIndex = startIndex,
+                )
+            }
+        }
+    }
+
+    suspend fun getVerses(bookId: Int, chapter: Int): List<Verse> {
+        val key = bookId to chapter
+        synchronized(chapterCache) {
+            chapterCache[key]?.let { return it }
+        }
+        val loaded = repository.loadChapter(bookId, chapter)
+        synchronized(chapterCache) {
+            if (chapterCache.size > 30) {
+                val eldest = chapterCache.entries.firstOrNull()?.key
+                if (eldest != null) chapterCache.remove(eldest)
+            }
+            chapterCache[key] = loaded
+        }
+        return loaded
+    }
+
+    fun onPageSelected(index: Int) {
+        val pages = _uiState.value.pages
+        val page = pages.getOrNull(index) ?: return
+        prefs.savePosition(page.bookId, page.chapter)
+        _uiState.update { state ->
+            val clearHighlight = state.currentPageIndex != index
+            state.copy(
+                currentPageIndex = index,
+                selectedVerseKey = if (clearHighlight) null else state.selectedVerseKey,
+                highlightVerseNumber = if (clearHighlight) null else state.highlightVerseNumber,
+                highlightTerms = if (clearHighlight) emptyList() else state.highlightTerms,
+            )
+        }
+    }
+
+    fun navigateTo(
+        bookId: Int,
+        chapter: Int,
+        highlightVerse: Int? = null,
+        highlightTerms: List<String> = emptyList(),
+    ): Int {
+        val idx = _uiState.value.pages.indexOfFirst { it.bookId == bookId && it.chapter == chapter }
+        if (idx < 0) return _uiState.value.currentPageIndex
+        prefs.savePosition(bookId, chapter)
+        _uiState.update {
+            it.copy(
+                currentPageIndex = idx,
+                selectedVerseKey = null,
+                highlightVerseNumber = highlightVerse,
+                highlightTerms = highlightTerms,
+            )
+        }
+        return idx
+    }
+
+    fun clearHighlight() {
+        _uiState.update { it.copy(highlightVerseNumber = null, highlightTerms = emptyList()) }
+    }
+
+    fun toggleVerseSelection(verseKey: String?) {
+        _uiState.update { state ->
+            state.copy(selectedVerseKey = if (state.selectedVerseKey == verseKey) null else verseKey)
+        }
+    }
+
+    fun toggleBookmark(page: ChapterPage, verse: Verse) {
+        val key = "${page.bookId}:${page.chapter}:${verse.verse}"
+        _uiState.update { state ->
+            val existing = state.bookmarks.any { it.key == key }
+            val updated = if (existing) {
+                state.bookmarks.filterNot { it.key == key }
+            } else {
+                listOf(
+                    Bookmark(
+                        bookId = page.bookId,
+                        chapter = page.chapter,
+                        verse = verse.verse,
+                        bookName = page.bookName,
+                        preview = verse.text.take(140),
+                    )
+                ) + state.bookmarks
+            }
+            prefs.saveBookmarks(updated)
+            state.copy(bookmarks = updated)
+        }
+    }
+
+    fun removeBookmark(key: String) {
+        _uiState.update { state ->
+            val updated = state.bookmarks.filterNot { it.key == key }
+            prefs.saveBookmarks(updated)
+            state.copy(bookmarks = updated)
+        }
+    }
+
+    fun updateFontSize(sizeSp: Float) {
+        val clamped = sizeSp.coerceIn(ReaderSettings.MIN_FONT_SIZE_SP, ReaderSettings.MAX_FONT_SIZE_SP)
+        updateSettings { it.copy(fontSizeSp = clamped) }
+    }
+
+    fun updateFontFamily(family: ReaderFontFamily) {
+        updateSettings { it.copy(fontFamily = family) }
+    }
+
+    fun updateLineSpacing(multiplier: Float) {
+        updateSettings { it.copy(lineHeightMultiplier = multiplier) }
+    }
+
+    fun updateThemeMode(mode: ReaderThemeMode) {
+        updateSettings { it.copy(themeMode = mode) }
+    }
+
+    fun resetAppearance() {
+        updateSettings { ReaderSettings() }
+    }
+
+    private fun updateSettings(transform: (ReaderSettings) -> ReaderSettings) {
+        _uiState.update { state ->
+            val updated = transform(state.settings)
+            prefs.saveSettings(updated)
+            state.copy(settings = updated)
+        }
+    }
+
+    fun onSearchQueryChanged(query: String) {
+        _uiState.update { it.copy(searchQuery = query) }
+        triggerSearch()
+    }
+
+    fun onSearchScopeChanged(scope: SearchScope) {
+        _uiState.update { it.copy(searchScope = scope) }
+        triggerSearch()
+    }
+
+    private fun triggerSearch() {
+        searchJob?.cancel()
+        val query = _uiState.value.searchQuery
+        val scope = _uiState.value.searchScope
+        val currentBookId = _uiState.value.currentPage?.bookId ?: 1
+
+        if (query.isBlank()) {
+            _uiState.update {
+                it.copy(searchResults = emptyList(), searchHighlightTerms = emptyList(), isSearching = false)
+            }
+            return
+        }
+
+        searchJob = viewModelScope.launch {
+            _uiState.update { it.copy(isSearching = true) }
+            delay(140)
+            val (parsed, hits) = repository.search(query, scope, currentBookId)
+            _uiState.update {
+                it.copy(
+                    searchResults = hits,
+                    searchHighlightTerms = parsed.highlightTerms,
+                    isSearching = false,
+                )
+            }
+        }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        repository.close()
+    }
+}

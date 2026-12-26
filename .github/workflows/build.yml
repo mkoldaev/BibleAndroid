@@ -1,0 +1,57 @@
+name: Build BibleAndroid
+
+on:
+  workflow_dispatch:
+    inputs:
+      langs:
+        description: "Коды языков через запятую (например: ru,en,lt,ara,zh)"
+        required: true
+        default: "ru"
+      version_code:
+        description: "Переопределить versionCode (опционально)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Run unit tests
+        run: |
+          python3 tools/build_bible_db.py --lang ru --output app/src/main/assets/bible.db
+          python3 tools/generate_icon.py --lang ru --res-dir app/src/main/res
+          ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Build APK & AAB for selected languages
+        run: |
+          LANGS="${{ github.event.inputs.langs || 'ru' }}"
+          EXTRA=""
+          if [ -n "${{ github.event.inputs.version_code }}" ]; then
+            EXTRA="--version-code ${{ github.event.inputs.version_code }}"
+          fi
+          python3 tools/build_lang.py --lang "$LANGS" --apk --aab $EXTRA
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bible-android-builds
+          path: dist/
