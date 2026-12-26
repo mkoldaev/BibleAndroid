@@ -156,8 +156,8 @@ fun ReaderScreen(
             ) {
                 Text(
                     text = if (currentPage != null) "${currentPage.bookName} ${currentPage.chapter}" else meta.nativeName,
-                    fontSize = 17.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = 18.sp,
+                    fontFamily = FontFamily.SansSerif,
                     fontWeight = FontWeight.SemiBold,
                     color = palette.textPrimary,
                     maxLines = 1,
@@ -193,7 +193,7 @@ fun ReaderScreen(
                     Text(
                         text = "Aa",
                         fontSize = 16.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = FontFamily.SansSerif,
                         fontWeight = FontWeight.Medium,
                         color = palette.textPrimary,
                     )
@@ -203,7 +203,7 @@ fun ReaderScreen(
                     Icon(
                         imageVector = if (state.bookmarks.isNotEmpty()) Icons.Filled.Star else Icons.Outlined.Star,
                         contentDescription = meta.str("ui_bookmarks_title", "Bookmarks"),
-                        tint = if (state.bookmarks.isNotEmpty()) palette.accent else palette.textPrimary,
+                        tint = if (state.bookmarks.isNotEmpty()) palette.accent else palette.textSecondary,
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -461,8 +461,8 @@ private fun ChapterPageView(
             ) {
                 Text(
                     text = page.bookName,
-                    fontSize = (settings.fontSizeSp + 5f).coerceIn(19f, 30f).sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = (settings.fontSizeSp + 5f).coerceIn(21f, 32f).sp,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.SemiBold,
                     color = palette.textPrimary,
                     textAlign = TextAlign.Center,

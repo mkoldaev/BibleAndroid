@@ -39,9 +39,9 @@ class PreferencesStore(context: Context) {
         val fontSize = prefs.getFloat(KEY_FONT_SIZE, ReaderSettings.DEFAULT_FONT_SIZE_SP)
             .coerceIn(ReaderSettings.MIN_FONT_SIZE_SP, ReaderSettings.MAX_FONT_SIZE_SP)
         val fontFamily = runCatching {
-            ReaderFontFamily.valueOf(prefs.getString(KEY_FONT_FAMILY, ReaderFontFamily.SERIF.name)!!)
-        }.getOrDefault(ReaderFontFamily.SERIF)
-        val lineSpacing = prefs.getFloat(KEY_LINE_SPACING, 1.6f).coerceIn(1.35f, 2.0f)
+            ReaderFontFamily.valueOf(prefs.getString(KEY_FONT_FAMILY, ReaderFontFamily.SANS.name)!!)
+        }.getOrDefault(ReaderFontFamily.SANS)
+        val lineSpacing = prefs.getFloat(KEY_LINE_SPACING, 1.55f).coerceIn(1.35f, 2.0f)
         val theme = runCatching {
             ReaderThemeMode.valueOf(prefs.getString(KEY_THEME, ReaderThemeMode.SYSTEM.name)!!)
         }.getOrDefault(ReaderThemeMode.SYSTEM)
