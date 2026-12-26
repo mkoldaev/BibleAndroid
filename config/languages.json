@@ -2,7 +2,7 @@
   {
     "index": 98,
     "code": "af",
-    "applicationId": "in.dobro.afbible",
+    "applicationId": "site.theholybible.afbible",
     "nativeName": "Afrikaans",
     "russianName": "Африкаанс",
     "countryRu": "Южно-Африканская Республика, Намибия",
@@ -20,7 +20,7 @@
   {
     "index": 97,
     "code": "am",
-    "applicationId": "in.dobro.ambible",
+    "applicationId": "site.theholybible.ambible",
     "nativeName": "አማርኛ",
     "russianName": "Амхарский",
     "countryRu": "Эфиопия",
@@ -38,7 +38,7 @@
   {
     "index": 20,
     "code": "ara",
-    "applicationId": "in.dobro.arabible",
+    "applicationId": "site.theholybible.arabible",
     "nativeName": "العربية",
     "russianName": "Арабский",
     "countryRu": "Египет, Саудовская Аравия, Ирак, Марокко",
@@ -56,7 +56,7 @@
   {
     "index": 104,
     "code": "as",
-    "applicationId": "in.dobro.asbible",
+    "applicationId": "site.theholybible.asbible",
     "nativeName": "অসমীয়া",
     "russianName": "Ассамский",
     "countryRu": "Индия",
@@ -73,7 +73,7 @@
   {
     "index": 1,
     "code": "az",
-    "applicationId": "in.dobro.azbible",
+    "applicationId": "site.theholybible.azbible",
     "nativeName": "Azərbaycan",
     "russianName": "Азербайджанский",
     "countryRu": "Азербайджан",
@@ -90,7 +90,7 @@
   {
     "index": 63,
     "code": "ba",
-    "applicationId": "in.dobro.babible",
+    "applicationId": "site.theholybible.babible",
     "nativeName": "Башҡортса",
     "russianName": "Башкирский",
     "countryRu": "Россия",
@@ -107,7 +107,7 @@
   {
     "index": 6,
     "code": "be",
-    "applicationId": "in.dobro.bebible",
+    "applicationId": "site.theholybible.bebible",
     "nativeName": "Беларуская",
     "russianName": "Белорусский",
     "countryRu": "Беларусь",
@@ -125,7 +125,7 @@
   {
     "index": 7,
     "code": "bg",
-    "applicationId": "in.dobro.bgbible",
+    "applicationId": "site.theholybible.bgbible",
     "nativeName": "Български",
     "russianName": "Болгарский",
     "countryRu": "Болгария",
@@ -143,7 +143,7 @@
   {
     "index": 5,
     "code": "bn",
-    "applicationId": "in.dobro.bnbible",
+    "applicationId": "site.theholybible.bnbible",
     "nativeName": "বাংলা",
     "russianName": "Бенгальский",
     "countryRu": "Бангладеш, Индия",
@@ -161,7 +161,7 @@
   {
     "index": 8,
     "code": "bs",
-    "applicationId": "in.dobro.bsbible",
+    "applicationId": "site.theholybible.bsbible",
     "nativeName": "Bosanski",
     "russianName": "Боснийский",
     "countryRu": "Босния и Герцеговина",
@@ -178,7 +178,7 @@
   {
     "index": 29,
     "code": "ca",
-    "applicationId": "in.dobro.cabible",
+    "applicationId": "site.theholybible.cabible",
     "nativeName": "Català",
     "russianName": "Каталанский",
     "countryRu": "Испания, Андорра",
@@ -195,7 +195,7 @@
   {
     "index": 64,
     "code": "ce",
-    "applicationId": "in.dobro.cebible",
+    "applicationId": "site.theholybible.cebible",
     "nativeName": "Нохчийн",
     "russianName": "Чеченский",
     "countryRu": "Россия",
@@ -212,7 +212,7 @@
   {
     "index": 86,
     "code": "ceb",
-    "applicationId": "in.dobro.cebbible",
+    "applicationId": "site.theholybible.cebbible",
     "nativeName": "Cebuano",
     "russianName": "Себуано",
     "countryRu": "Филиппины",
@@ -229,7 +229,7 @@
   {
     "index": 91,
     "code": "cs",
-    "applicationId": "in.dobro.csbible",
+    "applicationId": "site.theholybible.csbible",
     "nativeName": "Čeština",
     "russianName": "Чешский",
     "countryRu": "Чехия",
@@ -247,7 +247,7 @@
   {
     "index": 66,
     "code": "cu",
-    "applicationId": "in.dobro.cubible",
+    "applicationId": "site.theholybible.cubible",
     "nativeName": "Словѣ́ньскъ",
     "russianName": "Церковнославянский",
     "countryRu": "Россия, Беларусь, Украина, Сербия",
@@ -264,7 +264,7 @@
   {
     "index": 68,
     "code": "cv",
-    "applicationId": "in.dobro.cvbible",
+    "applicationId": "site.theholybible.cvbible",
     "nativeName": "Чӑвашла",
     "russianName": "Чувашский",
     "countryRu": "Россия",
@@ -281,7 +281,7 @@
   {
     "index": 11,
     "code": "cy",
-    "applicationId": "in.dobro.cybible",
+    "applicationId": "site.theholybible.cybible",
     "nativeName": "Cymraeg",
     "russianName": "Валлийский",
     "countryRu": "Великобритания",
@@ -298,7 +298,7 @@
   {
     "index": 19,
     "code": "da",
-    "applicationId": "in.dobro.dabible",
+    "applicationId": "site.theholybible.dabible",
     "nativeName": "Dansk",
     "russianName": "Датский",
     "countryRu": "Дания, Гренландия",
@@ -316,7 +316,7 @@
   {
     "index": 16,
     "code": "de",
-    "applicationId": "in.dobro.debible",
+    "applicationId": "site.theholybible.debible",
     "nativeName": "Deutsch",
     "russianName": "Немецкий",
     "countryRu": "Германия, Австрия, Швейцария",
@@ -334,7 +334,7 @@
   {
     "index": 53,
     "code": "du",
-    "applicationId": "in.dobro.dubible",
+    "applicationId": "site.theholybible.dubible",
     "nativeName": "Nederlands",
     "russianName": "Нидерландский",
     "countryRu": "Нидерланды, Бельгия, Суринам",
@@ -352,7 +352,7 @@
   {
     "index": 76,
     "code": "en",
-    "applicationId": "in.dobro.enbible",
+    "applicationId": "site.theholybible.enbible",
     "nativeName": "English",
     "russianName": "Английский",
     "countryRu": "Соединенные Штаты, Великобритания, Канада, Австралия",
@@ -370,7 +370,7 @@
   {
     "index": 46,
     "code": "eo",
-    "applicationId": "in.dobro.eobible",
+    "applicationId": "site.theholybible.eobible",
     "nativeName": "Esperanto",
     "russianName": "Эсперанто",
     "countryRu": "Международный",
@@ -387,7 +387,7 @@
   {
     "index": 30,
     "code": "es",
-    "applicationId": "in.dobro.esbible",
+    "applicationId": "site.theholybible.esbible",
     "nativeName": "Español",
     "russianName": "Испанский",
     "countryRu": "Испания, Мексика, Аргентина, Колумбия",
@@ -405,7 +405,7 @@
   {
     "index": 95,
     "code": "et",
-    "applicationId": "in.dobro.etbible",
+    "applicationId": "site.theholybible.etbible",
     "nativeName": "Eesti",
     "russianName": "Эстонский",
     "countryRu": "Эстония",
@@ -423,7 +423,7 @@
   {
     "index": 31,
     "code": "eu",
-    "applicationId": "in.dobro.eubible",
+    "applicationId": "site.theholybible.eubible",
     "nativeName": "Euskara",
     "russianName": "Баскский",
     "countryRu": "Испания, Франция",
@@ -440,7 +440,7 @@
   {
     "index": 26,
     "code": "fa",
-    "applicationId": "in.dobro.fabible",
+    "applicationId": "site.theholybible.fabible",
     "nativeName": "فارسی",
     "russianName": "Персидский",
     "countryRu": "Иран, Афганистан",
@@ -458,7 +458,7 @@
   {
     "index": 88,
     "code": "fi",
-    "applicationId": "in.dobro.fibible",
+    "applicationId": "site.theholybible.fibible",
     "nativeName": "Suomi",
     "russianName": "Финский",
     "countryRu": "Финляндия",
@@ -476,7 +476,7 @@
   {
     "index": 89,
     "code": "fr",
-    "applicationId": "in.dobro.frbible",
+    "applicationId": "site.theholybible.frbible",
     "nativeName": "Français",
     "russianName": "Французский",
     "countryRu": "Франция, Бельгия, Швейцария, Канада",
@@ -494,7 +494,7 @@
   {
     "index": 27,
     "code": "ga",
-    "applicationId": "in.dobro.gabible",
+    "applicationId": "site.theholybible.gabible",
     "nativeName": "Gaeilge",
     "russianName": "Ирландский",
     "countryRu": "Ирландия",
@@ -511,7 +511,7 @@
   {
     "index": 12,
     "code": "gd",
-    "applicationId": "in.dobro.gdbible",
+    "applicationId": "site.theholybible.gdbible",
     "nativeName": "Gàidhlig",
     "russianName": "Гэльский",
     "countryRu": "Великобритания",
@@ -528,7 +528,7 @@
   {
     "index": 32,
     "code": "gl",
-    "applicationId": "in.dobro.glbible",
+    "applicationId": "site.theholybible.glbible",
     "nativeName": "Galego",
     "russianName": "Галисийский",
     "countryRu": "Испания",
@@ -545,7 +545,7 @@
   {
     "index": 59,
     "code": "gn",
-    "applicationId": "in.dobro.gnbible",
+    "applicationId": "site.theholybible.gnbible",
     "nativeName": "Avañe'ẽ",
     "russianName": "Гуарани",
     "countryRu": "Парагвай, Аргентина",
@@ -562,7 +562,7 @@
   {
     "index": 17,
     "code": "gr",
-    "applicationId": "in.dobro.grbible",
+    "applicationId": "site.theholybible.grbible",
     "nativeName": "Ελληνικά",
     "russianName": "Греческий",
     "countryRu": "Греция, Кипр",
@@ -580,7 +580,7 @@
   {
     "index": 105,
     "code": "gu",
-    "applicationId": "in.dobro.gubible",
+    "applicationId": "site.theholybible.gubible",
     "nativeName": "ગુજરાતી",
     "russianName": "Гуджарати",
     "countryRu": "Индия",
@@ -597,7 +597,7 @@
   {
     "index": 50,
     "code": "ha",
-    "applicationId": "in.dobro.habible",
+    "applicationId": "site.theholybible.habible",
     "nativeName": "Hausa",
     "russianName": "Хауса",
     "countryRu": "Нигерия, Нигер, Гана",
@@ -614,7 +614,7 @@
   {
     "index": 22,
     "code": "heb",
-    "applicationId": "in.dobro.hebbible",
+    "applicationId": "site.theholybible.hebbible",
     "nativeName": "עברית",
     "russianName": "Иврит",
     "countryRu": "Израиль",
@@ -632,7 +632,7 @@
   {
     "index": 103,
     "code": "hin",
-    "applicationId": "in.dobro.hinbible",
+    "applicationId": "site.theholybible.hinbible",
     "nativeName": "हिन्दी",
     "russianName": "Хинди",
     "countryRu": "Индия",
@@ -650,7 +650,7 @@
   {
     "index": 90,
     "code": "hr",
-    "applicationId": "in.dobro.hrbible",
+    "applicationId": "site.theholybible.hrbible",
     "nativeName": "Hrvatski",
     "russianName": "Хорватский",
     "countryRu": "Хорватия, Босния и Герцеговина",
@@ -668,7 +668,7 @@
   {
     "index": 15,
     "code": "ht",
-    "applicationId": "in.dobro.htbible",
+    "applicationId": "site.theholybible.htbible",
     "nativeName": "Kreyòl",
     "russianName": "Гаитянский",
     "countryRu": "Гаити",
@@ -685,7 +685,7 @@
   {
     "index": 13,
     "code": "hu",
-    "applicationId": "in.dobro.hubible",
+    "applicationId": "site.theholybible.hubible",
     "nativeName": "Magyar",
     "russianName": "Венгерский",
     "countryRu": "Венгрия",
@@ -703,7 +703,7 @@
   {
     "index": 3,
     "code": "hy",
-    "applicationId": "in.dobro.hybible",
+    "applicationId": "site.theholybible.hybible",
     "nativeName": "Հայերեն",
     "russianName": "Армянский",
     "countryRu": "Армения",
@@ -721,7 +721,7 @@
   {
     "index": 23,
     "code": "id",
-    "applicationId": "in.dobro.idbible",
+    "applicationId": "site.theholybible.idbible",
     "nativeName": "Bahasa Indonesia",
     "russianName": "Индонезийский",
     "countryRu": "Индонезия",
@@ -738,7 +738,7 @@
   {
     "index": 51,
     "code": "ig",
-    "applicationId": "in.dobro.igbible",
+    "applicationId": "site.theholybible.igbible",
     "nativeName": "Igbo",
     "russianName": "Игбо",
     "countryRu": "Нигерия",
@@ -755,7 +755,7 @@
   {
     "index": 28,
     "code": "is",
-    "applicationId": "in.dobro.isbible",
+    "applicationId": "site.theholybible.isbible",
     "nativeName": "Íslenska",
     "russianName": "Исландский",
     "countryRu": "Исландия",
@@ -773,7 +773,7 @@
   {
     "index": 33,
     "code": "it",
-    "applicationId": "in.dobro.itbible",
+    "applicationId": "site.theholybible.itbible",
     "nativeName": "Italiano",
     "russianName": "Итальянский",
     "countryRu": "Италия, Швейцария",
@@ -791,7 +791,7 @@
   {
     "index": 101,
     "code": "jap",
-    "applicationId": "in.dobro.japbible",
+    "applicationId": "site.theholybible.japbible",
     "nativeName": "日本語",
     "russianName": "Японский",
     "countryRu": "Япония",
@@ -809,7 +809,7 @@
   {
     "index": 24,
     "code": "jv",
-    "applicationId": "in.dobro.jvbible",
+    "applicationId": "site.theholybible.jvbible",
     "nativeName": "Basa Jawa",
     "russianName": "Яванский",
     "countryRu": "Индонезия",
@@ -826,7 +826,7 @@
   {
     "index": 18,
     "code": "ka",
-    "applicationId": "in.dobro.kabible",
+    "applicationId": "site.theholybible.kabible",
     "nativeName": "ქართული",
     "russianName": "Грузинский",
     "countryRu": "Грузия",
@@ -844,7 +844,7 @@
   {
     "index": 34,
     "code": "kk",
-    "applicationId": "in.dobro.kkbible",
+    "applicationId": "site.theholybible.kkbible",
     "nativeName": "Қазақша",
     "russianName": "Казахский",
     "countryRu": "Казахстан",
@@ -862,7 +862,7 @@
   {
     "index": 35,
     "code": "km",
-    "applicationId": "in.dobro.kmbible",
+    "applicationId": "site.theholybible.kmbible",
     "nativeName": "ភាសាខ្មែរ",
     "russianName": "Кхмерский",
     "countryRu": "Камбоджа",
@@ -879,7 +879,7 @@
   {
     "index": 109,
     "code": "kn",
-    "applicationId": "in.dobro.knbible",
+    "applicationId": "site.theholybible.knbible",
     "nativeName": "ಕನ್ನಡ",
     "russianName": "Каннада",
     "countryRu": "Индия",
@@ -896,7 +896,7 @@
   {
     "index": 62,
     "code": "ko",
-    "applicationId": "in.dobro.kobible",
+    "applicationId": "site.theholybible.kobible",
     "nativeName": "한국어",
     "russianName": "Корейский",
     "countryRu": "Республика Корея, КНДР",
@@ -914,7 +914,7 @@
   {
     "index": 82,
     "code": "ku",
-    "applicationId": "in.dobro.kubible",
+    "applicationId": "site.theholybible.kubible",
     "nativeName": "Kurdî",
     "russianName": "Курдский",
     "countryRu": "Турция, Ирак, Иран, Сирия",
@@ -931,7 +931,7 @@
   {
     "index": 36,
     "code": "ky",
-    "applicationId": "in.dobro.kybible",
+    "applicationId": "site.theholybible.kybible",
     "nativeName": "Кыргызча",
     "russianName": "Киргизский",
     "countryRu": "Киргизия",
@@ -948,7 +948,7 @@
   {
     "index": 10,
     "code": "la",
-    "applicationId": "in.dobro.labible",
+    "applicationId": "site.theholybible.labible",
     "nativeName": "Latina",
     "russianName": "Латинский",
     "countryRu": "Ватикан",
@@ -966,7 +966,7 @@
   {
     "index": 39,
     "code": "ln",
-    "applicationId": "in.dobro.lnbible",
+    "applicationId": "site.theholybible.lnbible",
     "nativeName": "Lingála",
     "russianName": "Лингала",
     "countryRu": "Конго - Киншаса, Конго - Браззавиль",
@@ -983,7 +983,7 @@
   {
     "index": 40,
     "code": "lo",
-    "applicationId": "in.dobro.lobible",
+    "applicationId": "site.theholybible.lobible",
     "nativeName": "ພາສາລາວ",
     "russianName": "Лаосский",
     "countryRu": "Лаос",
@@ -1000,7 +1000,7 @@
   {
     "index": 42,
     "code": "lt",
-    "applicationId": "in.dobro.ltbible",
+    "applicationId": "site.theholybible.ltbible",
     "nativeName": "Lietuvių",
     "russianName": "Литовский",
     "countryRu": "Литва",
@@ -1018,7 +1018,7 @@
   {
     "index": 41,
     "code": "lv",
-    "applicationId": "in.dobro.lvbible",
+    "applicationId": "site.theholybible.lvbible",
     "nativeName": "Latviešu",
     "russianName": "Латышский",
     "countryRu": "Латвия",
@@ -1036,7 +1036,7 @@
   {
     "index": 43,
     "code": "mg",
-    "applicationId": "in.dobro.mgbible",
+    "applicationId": "site.theholybible.mgbible",
     "nativeName": "Malagasy",
     "russianName": "Малагасийский",
     "countryRu": "Мадагаскар",
@@ -1053,7 +1053,7 @@
   {
     "index": 54,
     "code": "mi",
-    "applicationId": "in.dobro.mibible",
+    "applicationId": "site.theholybible.mibible",
     "nativeName": "Te Reo Māori",
     "russianName": "Маори",
     "countryRu": "Новая Зеландия",
@@ -1070,7 +1070,7 @@
   {
     "index": 71,
     "code": "mk",
-    "applicationId": "in.dobro.mkbible",
+    "applicationId": "site.theholybible.mkbible",
     "nativeName": "Македонски",
     "russianName": "Македонский",
     "countryRu": "Северная Македония",
@@ -1088,7 +1088,7 @@
   {
     "index": 110,
     "code": "ml",
-    "applicationId": "in.dobro.mlbible",
+    "applicationId": "site.theholybible.mlbible",
     "nativeName": "മലയാളം",
     "russianName": "Малаялам",
     "countryRu": "Индия",
@@ -1105,7 +1105,7 @@
   {
     "index": 47,
     "code": "mn",
-    "applicationId": "in.dobro.mnbible",
+    "applicationId": "site.theholybible.mnbible",
     "nativeName": "Монгол",
     "russianName": "Монгольский",
     "countryRu": "Монголия, Китай",
@@ -1122,7 +1122,7 @@
   {
     "index": 102,
     "code": "mr",
-    "applicationId": "in.dobro.mrbible",
+    "applicationId": "site.theholybible.mrbible",
     "nativeName": "मराठी",
     "russianName": "Маратхи",
     "countryRu": "Индия",
@@ -1139,7 +1139,7 @@
   {
     "index": 44,
     "code": "ms",
-    "applicationId": "in.dobro.msbible",
+    "applicationId": "site.theholybible.msbible",
     "nativeName": "Bahasa Melayu",
     "russianName": "Малайский",
     "countryRu": "Малайзия, Бруней-Даруссалам, Сингапур",
@@ -1156,7 +1156,7 @@
   {
     "index": 45,
     "code": "mt",
-    "applicationId": "in.dobro.mtbible",
+    "applicationId": "site.theholybible.mtbible",
     "nativeName": "Malti",
     "russianName": "Мальтийский",
     "countryRu": "Мальта",
@@ -1173,7 +1173,7 @@
   {
     "index": 48,
     "code": "my",
-    "applicationId": "in.dobro.mybible",
+    "applicationId": "site.theholybible.mybible",
     "nativeName": "မြန်မာဘာသာ",
     "russianName": "Бирманский",
     "countryRu": "Мьянма (Бирма)",
@@ -1190,7 +1190,7 @@
   {
     "index": 49,
     "code": "ne",
-    "applicationId": "in.dobro.nebible",
+    "applicationId": "site.theholybible.nebible",
     "nativeName": "नेपाली",
     "russianName": "Непальский",
     "countryRu": "Непал, Индия, Бутан",
@@ -1207,7 +1207,7 @@
   {
     "index": 55,
     "code": "no",
-    "applicationId": "in.dobro.nobible",
+    "applicationId": "site.theholybible.nobible",
     "nativeName": "Norsk",
     "russianName": "Норвежский",
     "countryRu": "Норвегия",
@@ -1225,7 +1225,7 @@
   {
     "index": 96,
     "code": "om",
-    "applicationId": "in.dobro.ombible",
+    "applicationId": "site.theholybible.ombible",
     "nativeName": "Afaan Oromoo",
     "russianName": "Оромо",
     "countryRu": "Эфиопия, Кения",
@@ -1242,7 +1242,7 @@
   {
     "index": 106,
     "code": "or",
-    "applicationId": "in.dobro.orbible",
+    "applicationId": "site.theholybible.orbible",
     "nativeName": "ଓଡ଼ିଆ",
     "russianName": "Ория",
     "countryRu": "Индия",
@@ -1259,7 +1259,7 @@
   {
     "index": 58,
     "code": "pa",
-    "applicationId": "in.dobro.pabible",
+    "applicationId": "site.theholybible.pabible",
     "nativeName": "ਪੰਜਾਬੀ",
     "russianName": "Панджаби",
     "countryRu": "Пакистан, Индия",
@@ -1276,7 +1276,7 @@
   {
     "index": 61,
     "code": "pl",
-    "applicationId": "in.dobro.plbible",
+    "applicationId": "site.theholybible.plbible",
     "nativeName": "Polski",
     "russianName": "Польский",
     "countryRu": "Польша",
@@ -1294,7 +1294,7 @@
   {
     "index": 4,
     "code": "ps",
-    "applicationId": "in.dobro.psbible",
+    "applicationId": "site.theholybible.psbible",
     "nativeName": "پښتو",
     "russianName": "Пушту",
     "countryRu": "Афганистан, Пакистан",
@@ -1311,7 +1311,7 @@
   {
     "index": 9,
     "code": "pt",
-    "applicationId": "in.dobro.ptbible",
+    "applicationId": "site.theholybible.ptbible",
     "nativeName": "Português",
     "russianName": "Португальский",
     "countryRu": "Бразилия, Португалия, Ангола, Мозамбик",
@@ -1329,7 +1329,7 @@
   {
     "index": 60,
     "code": "qu",
-    "applicationId": "in.dobro.qubible",
+    "applicationId": "site.theholybible.qubible",
     "nativeName": "Runasimi",
     "russianName": "Кечуа",
     "countryRu": "Перу, Боливия, Эквадор",
@@ -1346,7 +1346,7 @@
   {
     "index": 70,
     "code": "ro",
-    "applicationId": "in.dobro.robible",
+    "applicationId": "site.theholybible.robible",
     "nativeName": "Română",
     "russianName": "Румынский",
     "countryRu": "Румыния, Молдова",
@@ -1364,7 +1364,7 @@
   {
     "index": 65,
     "code": "ru",
-    "applicationId": "in.dobro.rubible",
+    "applicationId": "site.theholybible.rubible",
     "nativeName": "Русский",
     "russianName": "Русский",
     "countryRu": "Россия, Беларусь, Казахстан",
@@ -1382,7 +1382,7 @@
   {
     "index": 69,
     "code": "rw",
-    "applicationId": "in.dobro.rwbible",
+    "applicationId": "site.theholybible.rwbible",
     "nativeName": "Ikinyarwanda",
     "russianName": "Киньяруанда",
     "countryRu": "Руанда, Уганда, Конго - Киншаса",
@@ -1399,7 +1399,7 @@
   {
     "index": 57,
     "code": "sd",
-    "applicationId": "in.dobro.sdbible",
+    "applicationId": "site.theholybible.sdbible",
     "nativeName": "سنڌي",
     "russianName": "Синдхи",
     "countryRu": "Пакистан, Индия",
@@ -1416,7 +1416,7 @@
   {
     "index": 93,
     "code": "si",
-    "applicationId": "in.dobro.sibible",
+    "applicationId": "site.theholybible.sibible",
     "nativeName": "සිංහල",
     "russianName": "Сингальский",
     "countryRu": "Шри-Ланка",
@@ -1433,7 +1433,7 @@
   {
     "index": 74,
     "code": "sk",
-    "applicationId": "in.dobro.skbible",
+    "applicationId": "site.theholybible.skbible",
     "nativeName": "Slovenčina",
     "russianName": "Словацкий",
     "countryRu": "Словакия",
@@ -1451,7 +1451,7 @@
   {
     "index": 75,
     "code": "sl",
-    "applicationId": "in.dobro.slbible",
+    "applicationId": "site.theholybible.slbible",
     "nativeName": "Slovenščina",
     "russianName": "Словенский",
     "countryRu": "Словения",
@@ -1468,7 +1468,7 @@
   {
     "index": 21,
     "code": "sn",
-    "applicationId": "in.dobro.snbible",
+    "applicationId": "site.theholybible.snbible",
     "nativeName": "chiShona",
     "russianName": "Шона",
     "countryRu": "Зимбабве, Мозамбик",
@@ -1485,7 +1485,7 @@
   {
     "index": 77,
     "code": "so",
-    "applicationId": "in.dobro.sobible",
+    "applicationId": "site.theholybible.sobible",
     "nativeName": "Soomaali",
     "russianName": "Сомали",
     "countryRu": "Сомали, Эфиопия, Джибути",
@@ -1502,7 +1502,7 @@
   {
     "index": 2,
     "code": "sq",
-    "applicationId": "in.dobro.sqbible",
+    "applicationId": "site.theholybible.sqbible",
     "nativeName": "Shqip",
     "russianName": "Албанский",
     "countryRu": "Албания, Косово",
@@ -1520,7 +1520,7 @@
   {
     "index": 72,
     "code": "sr",
-    "applicationId": "in.dobro.srbible",
+    "applicationId": "site.theholybible.srbible",
     "nativeName": "Српски",
     "russianName": "Сербский",
     "countryRu": "Сербия, Черногория, Босния и Герцеговина",
@@ -1538,7 +1538,7 @@
   {
     "index": 25,
     "code": "su",
-    "applicationId": "in.dobro.subible",
+    "applicationId": "site.theholybible.subible",
     "nativeName": "Basa Sunda",
     "russianName": "Сунданский",
     "countryRu": "Индонезия",
@@ -1555,7 +1555,7 @@
   {
     "index": 92,
     "code": "sv",
-    "applicationId": "in.dobro.svbible",
+    "applicationId": "site.theholybible.svbible",
     "nativeName": "Svenska",
     "russianName": "Шведский",
     "countryRu": "Швеция, Финляндия",
@@ -1573,7 +1573,7 @@
   {
     "index": 80,
     "code": "sw",
-    "applicationId": "in.dobro.swbible",
+    "applicationId": "site.theholybible.swbible",
     "nativeName": "Kiswahili",
     "russianName": "Суахили",
     "countryRu": "Танзания, Кения, Уганда, Конго - Киншаса",
@@ -1591,7 +1591,7 @@
   {
     "index": 73,
     "code": "syr",
-    "applicationId": "in.dobro.syrbible",
+    "applicationId": "site.theholybible.syrbible",
     "nativeName": "ܣܘܪܝܝܐ",
     "russianName": "Сирийский",
     "countryRu": "Сирия, Ирак, Ливан",
@@ -1608,7 +1608,7 @@
   {
     "index": 107,
     "code": "tam",
-    "applicationId": "in.dobro.tambible",
+    "applicationId": "site.theholybible.tambible",
     "nativeName": "தமிழ்",
     "russianName": "Тамильский",
     "countryRu": "Индия, Шри-Ланка, Сингапур",
@@ -1626,7 +1626,7 @@
   {
     "index": 108,
     "code": "te",
-    "applicationId": "in.dobro.tebible",
+    "applicationId": "site.theholybible.tebible",
     "nativeName": "తెలుగు",
     "russianName": "Телугу",
     "countryRu": "Индия",
@@ -1643,7 +1643,7 @@
   {
     "index": 78,
     "code": "tg",
-    "applicationId": "in.dobro.tgbible",
+    "applicationId": "site.theholybible.tgbible",
     "nativeName": "Тоҷикӣ",
     "russianName": "Таджикский",
     "countryRu": "Таджикистан",
@@ -1660,7 +1660,7 @@
   {
     "index": 79,
     "code": "th",
-    "applicationId": "in.dobro.thbible",
+    "applicationId": "site.theholybible.thbible",
     "nativeName": "ไทย",
     "russianName": "Тайский",
     "countryRu": "Таиланд",
@@ -1678,7 +1678,7 @@
   {
     "index": 94,
     "code": "ti",
-    "applicationId": "in.dobro.tibible",
+    "applicationId": "site.theholybible.tibible",
     "nativeName": "ትግርኛ",
     "russianName": "Тигринья",
     "countryRu": "Эритрея, Эфиопия",
@@ -1695,7 +1695,7 @@
   {
     "index": 81,
     "code": "tk",
-    "applicationId": "in.dobro.tkbible",
+    "applicationId": "site.theholybible.tkbible",
     "nativeName": "Türkmençe",
     "russianName": "Туркменский",
     "countryRu": "Туркменистан",
@@ -1712,7 +1712,7 @@
   {
     "index": 87,
     "code": "tl",
-    "applicationId": "in.dobro.tlbible",
+    "applicationId": "site.theholybible.tlbible",
     "nativeName": "Tagalog",
     "russianName": "Филиппинский",
     "countryRu": "Филиппины",
@@ -1730,7 +1730,7 @@
   {
     "index": 83,
     "code": "tr",
-    "applicationId": "in.dobro.trbible",
+    "applicationId": "site.theholybible.trbible",
     "nativeName": "Türkçe",
     "russianName": "Турецкий",
     "countryRu": "Турция, Кипр",
@@ -1748,7 +1748,7 @@
   {
     "index": 67,
     "code": "tt",
-    "applicationId": "in.dobro.ttbible",
+    "applicationId": "site.theholybible.ttbible",
     "nativeName": "Татарча",
     "russianName": "Татарский",
     "countryRu": "Россия",
@@ -1765,7 +1765,7 @@
   {
     "index": 37,
     "code": "ug",
-    "applicationId": "in.dobro.ugbible",
+    "applicationId": "site.theholybible.ugbible",
     "nativeName": "ئۇيغۇرچە",
     "russianName": "Уйгурский",
     "countryRu": "Китай, Казахстан",
@@ -1782,7 +1782,7 @@
   {
     "index": 85,
     "code": "uk",
-    "applicationId": "in.dobro.ukbible",
+    "applicationId": "site.theholybible.ukbible",
     "nativeName": "Українська",
     "russianName": "Украинский",
     "countryRu": "Украина",
@@ -1800,7 +1800,7 @@
   {
     "index": 56,
     "code": "ur",
-    "applicationId": "in.dobro.urbible",
+    "applicationId": "site.theholybible.urbible",
     "nativeName": "اردو",
     "russianName": "Урду",
     "countryRu": "Пакистан, Индия",
@@ -1818,7 +1818,7 @@
   {
     "index": 84,
     "code": "uz",
-    "applicationId": "in.dobro.uzbible",
+    "applicationId": "site.theholybible.uzbible",
     "nativeName": "Oʻzbekcha",
     "russianName": "Узбекский",
     "countryRu": "Узбекистан, Афганистан",
@@ -1835,7 +1835,7 @@
   {
     "index": 14,
     "code": "vi",
-    "applicationId": "in.dobro.vibible",
+    "applicationId": "site.theholybible.vibible",
     "nativeName": "Tiếng Việt",
     "russianName": "Вьетнамский",
     "countryRu": "Вьетнам",
@@ -1853,7 +1853,7 @@
   {
     "index": 99,
     "code": "xh",
-    "applicationId": "in.dobro.xhbible",
+    "applicationId": "site.theholybible.xhbible",
     "nativeName": "isiXhosa",
     "russianName": "Коса",
     "countryRu": "Южно-Африканская Республика",
@@ -1870,7 +1870,7 @@
   {
     "index": 52,
     "code": "yo",
-    "applicationId": "in.dobro.yobible",
+    "applicationId": "site.theholybible.yobible",
     "nativeName": "Yorùbá",
     "russianName": "Йоруба",
     "countryRu": "Нигерия, Бенин, Того",
@@ -1887,7 +1887,7 @@
   {
     "index": 38,
     "code": "zh",
-    "applicationId": "in.dobro.zhbible",
+    "applicationId": "site.theholybible.zhbible",
     "nativeName": "中文",
     "russianName": "Китайский",
     "countryRu": "Китай, Тайвань, Сингапур",
@@ -1905,7 +1905,7 @@
   {
     "index": 100,
     "code": "zu",
-    "applicationId": "in.dobro.zubible",
+    "applicationId": "site.theholybible.zubible",
     "nativeName": "isiZulu",
     "russianName": "Зулу",
     "countryRu": "Южно-Африканская Республика",

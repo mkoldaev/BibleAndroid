@@ -17,8 +17,9 @@ val langConfig: Map<String, Any> = run {
     if (!file.exists()) {
         mapOf(
             "code" to "ru",
-            "applicationId" to "in.dobro.rubible",
+            "applicationId" to "site.theholybible.rubible",
             "appName" to "Библия",
+            "iconLabel" to "Библия",
             "versionCode" to 100,
             "versionName" to "2.0.0",
         )
@@ -91,12 +92,12 @@ val resolvedAndroidLocale = androidLocaleMap[targetLang]
 
 android {
     namespace = "in.dobro.bible"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = resolvedAppId
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = resolvedVersionCode
         versionName = resolvedVersionName
 
