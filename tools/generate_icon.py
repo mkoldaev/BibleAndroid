@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 """
-Генератор строгих книжных иконок для Android (adaptive foreground + legacy + Play Store 512x512)
-с полноценной поддержкой всех 110 письменностей (RTL, арабская вязь, иврит, CJK, Hangul, деванагари и др.).
-
-На macOS используется системный AppKit / CoreText (идеальный шейпинг и font fallback на все 110 языков).
-На Linux используется Pillow с автоматическим подбором Noto-шрифтов по диапазону Unicode.
+Генератор светлых безрамочных иконок для Android (adaptive background + foreground + legacy + Play Store 512x512).
+Фон: чистое лазурное небо с мягкими белыми облаками (tools/icon_bg_sky.jpg), без рамок и границ.
+Текст: чёткая белая надпись с мягкой тенью через macOS CoreText (или Linux Noto), поддержка всех 110 письменностей.
 """
 
 import argparse
@@ -14,12 +12,10 @@ import json
 import os
 import sys
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-BG_COLOR = (250, 247, 240, 255)      # #FAF7F0 Warm Paper
-BORDER_COLOR = (122, 92, 56, 255)    # #7A5C38 Archival Bronze
-TEXT_COLOR = (28, 27, 26, 255)       # #1C1B1A Deep Ink
-SUB_COLOR = (122, 92, 56, 200)
+TEXT_COLOR = (255, 255, 255, 255)
+SHADOW_COLOR = (12, 48, 92, 135)
 
 HAS_APPKIT = False
 if sys.platform == "darwin":
@@ -31,8 +27,48 @@ if sys.platform == "darwin":
         HAS_APPKIT = False
 
 
+def load_sky_background(size: int, adaptive_bleed: bool = False) -> Image.Image:
+    """
+    Загружает фон неба с облаками.
+    Для adaptive_bleed=True (108dp слой background) слегка центрирует облака и солнце
+    внутрь видимой безопасной области (72%), чтобы в круглой маске лаунчера было видно и солнце, и облака.
+    """
+    tools_dir = Path(__file__).resolve().parent
+    bg_path = tools_dir / "icon_bg_sky.jpg"
+    if bg_path.is_file():
+        src = Image.open(bg_path).convert("RGBA")
+        if not adaptive_bleed:
+            return src.resize((size, size), Image.Resampling.LANCZOS)
+        # Для 108dp background слегка поджимаем по вертикали в видимые 76%,
+        # растягивая верхний край неба и нижний край облаков в зону вылета под маску
+        inner_h = int(size * 0.78)
+        top_pad = int(size * 0.11)
+        scaled = src.resize((size, inner_h), Image.Resampling.LANCZOS)
+        canvas = Image.new("RGBA", (size, size))
+        # Верхний вылет (цвет верхнего края)
+        top_strip = scaled.crop((0, 0, size, 1)).resize((size, top_pad))
+        canvas.paste(top_strip, (0, 0))
+        canvas.paste(scaled, (0, top_pad))
+        # Нижний вылет (мягкие облака)
+        rem = size - (top_pad + inner_h)
+        if rem > 0:
+            bot_strip = scaled.crop((0, inner_h - 1, size, inner_h)).resize((size, rem))
+            canvas.paste(bot_strip, (0, top_pad + inner_h))
+        return canvas
+
+    # Программный градиентный fallback, если icon_bg_sky.jpg отсутствует
+    img = Image.new("RGBA", (size, size))
+    draw = ImageDraw.Draw(img)
+    for y in range(size):
+        t = y / max(1, size - 1)
+        r = int(42 + (145 - 42) * t)
+        g = int(134 + (205 - 134) * t)
+        b = int(226 + (248 - 226) * t)
+        draw.line([(0, y), (size, y)], fill=(r, g, b, 255))
+    return img
+
+
 def render_text_layer_macos(label: str, width: int, height: int, font_size: int) -> Image.Image:
-    """Рендерит строку через macOS AppKit/CoreText с полным RTL/HarfBuzz шейпингом и font fallback."""
     rep = AppKit.NSBitmapImageRep.alloc().initWithBitmapDataPlanes_pixelsWide_pixelsHigh_bitsPerSample_samplesPerPixel_hasAlpha_isPlanar_colorSpaceName_bytesPerRow_bitsPerPixel_(
         None, width, height, 8, 4, True, False, AppKit.NSCalibratedRGBColorSpace, 0, 0
     )
@@ -43,10 +79,8 @@ def render_text_layer_macos(label: str, width: int, height: int, font_size: int)
     AppKit.NSColor.clearColor().set()
     AppKit.NSRectFill(Foundation.NSMakeRect(0, 0, width, height))
 
-    font = AppKit.NSFont.systemFontOfSize_weight_(float(font_size), AppKit.NSFontWeightSemibold)
-    color = AppKit.NSColor.colorWithCalibratedRed_green_blue_alpha_(
-        TEXT_COLOR[0] / 255.0, TEXT_COLOR[1] / 255.0, TEXT_COLOR[2] / 255.0, 1.0
-    )
+    font = AppKit.NSFont.systemFontOfSize_weight_(float(font_size), AppKit.NSFontWeightBold)
+    color = AppKit.NSColor.whiteColor()
     para = AppKit.NSMutableParagraphStyle.alloc().init()
     para.setAlignment_(AppKit.NSTextAlignmentCenter)
     para.setLineBreakMode_(AppKit.NSLineBreakByWordWrapping)
@@ -76,7 +110,7 @@ def render_text_layer_macos(label: str, width: int, height: int, font_size: int)
 
 
 def measure_text_macos(label: str, max_w: int, font_size: int) -> tuple[float, float]:
-    font = AppKit.NSFont.systemFontOfSize_weight_(float(font_size), AppKit.NSFontWeightSemibold)
+    font = AppKit.NSFont.systemFontOfSize_weight_(float(font_size), AppKit.NSFontWeightBold)
     para = AppKit.NSMutableParagraphStyle.alloc().init()
     para.setAlignment_(AppKit.NSTextAlignmentCenter)
     attrs = {
@@ -84,7 +118,6 @@ def measure_text_macos(label: str, max_w: int, font_size: int) -> tuple[float, f
         AppKit.NSParagraphStyleAttributeName: para,
     }
     ns_str = Foundation.NSAttributedString.alloc().initWithString_attributes_(label, attrs)
-    # Сначала проверяем в одну строку (большая ширина)
     single = ns_str.boundingRectWithSize_options_(
         Foundation.NSMakeSize(max_w * 4.0, max_w * 2.0),
         AppKit.NSStringDrawingUsesLineFragmentOrigin | AppKit.NSStringDrawingUsesFontLeading,
@@ -93,7 +126,6 @@ def measure_text_macos(label: str, max_w: int, font_size: int) -> tuple[float, f
 
 
 def detect_script_fonts_linux(label: str) -> list[str]:
-    """Подбирает подходящие шрифты на Linux по символам строки."""
     ords = [ord(c) for c in label]
     candidates: list[str] = []
     if any(0x0590 <= o <= 0x05FF for o in ords):
@@ -128,43 +160,26 @@ def load_linux_font(label: str, size: int) -> ImageFont.FreeTypeFont | ImageFont
     return ImageFont.load_default()
 
 
-def render_icon(label: str, size: int, adaptive_foreground: bool = False) -> Image.Image:
-    # Рендерим в 512px (или size, если больше) и аккуратно масштабируем вниз для идеальной чёткости
+def render_foreground_text(label: str, size: int, safe_fraction: float) -> Image.Image:
+    """Рендерит прозрачный слой с белым текстом и мягкой небесной тенью (без каких-либо рамок)."""
     work_size = max(512, size)
-    bg = (0, 0, 0, 0) if adaptive_foreground else BG_COLOR
-    img = Image.new("RGBA", (work_size, work_size), bg)
-    draw = ImageDraw.Draw(img)
-
-    # Для adaptive foreground безопасная зона — центральные 66%
-    pad = int(work_size * (0.20 if adaptive_foreground else 0.08))
-    radius = int(work_size * 0.06)
-
-    draw.rounded_rectangle(
-        [pad, pad, work_size - pad, work_size - pad],
-        radius=radius,
-        fill=BG_COLOR,
-        outline=BORDER_COLOR,
-        width=max(2, work_size // 64),
-    )
-
-    inner_w = work_size - 2 * pad
-    max_w = int(inner_w * 0.80)
-    max_h = int(inner_w * 0.42)
+    box_w = int(work_size * safe_fraction)
+    max_w = int(box_w * 0.90)
+    max_h = int(box_w * 0.44)
 
     if HAS_APPKIT:
-        chosen_size = max(14, inner_w // 8)
-        for fs in range(int(inner_w * 0.34), 14, -2):
+        chosen_size = max(14, box_w // 8)
+        for fs in range(int(box_w * 0.36), 14, -2):
             tw, th = measure_text_macos(label, max_w, fs)
             if tw <= max_w and th <= max_h:
                 chosen_size = fs
                 break
-        text_layer = render_text_layer_macos(label, inner_w, inner_w, chosen_size)
-        # Сдвигаем чуть выше центра, чтобы снизу гармонично смотрелась декоративная черта
-        offset_y = int(pad - inner_w * 0.04)
-        img.alpha_composite(text_layer, (pad, offset_y))
+        text_white = render_text_layer_macos(label, work_size, work_size, chosen_size)
     else:
-        chosen_font = load_linux_font(label, max(12, inner_w // 6))
-        for fs in range(int(inner_w * 0.34), 12, -2):
+        text_white = Image.new("RGBA", (work_size, work_size), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(text_white)
+        chosen_font = load_linux_font(label, max(12, box_w // 6))
+        for fs in range(int(box_w * 0.36), 12, -2):
             f = load_linux_font(label, fs)
             bbox = draw.textbbox((0, 0), label, font=f)
             tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
@@ -174,26 +189,39 @@ def render_icon(label: str, size: int, adaptive_foreground: bool = False) -> Ima
         bbox = draw.textbbox((0, 0), label, font=chosen_font)
         tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
         tx = (work_size - tw) / 2 - bbox[0]
-        ty = (work_size - th) / 2 - bbox[1] - inner_w * 0.04
+        ty = (work_size - th) / 2 - bbox[1]
         draw.text((tx, ty), label, font=chosen_font, fill=TEXT_COLOR)
 
-    # Тонкая декоративная черта под названием
-    line_y = int(work_size * (0.64 if adaptive_foreground else 0.69))
-    line_half = int(inner_w * 0.22)
-    cx = work_size // 2
-    draw.line(
-        [(cx - line_half, line_y), (cx + line_half, line_y)],
-        fill=SUB_COLOR,
-        width=max(2, work_size // 128),
-    )
+    # Мягкая тень под белыми буквами для идеальной читаемости на светлом небе
+    alpha = text_white.split()[3]
+    shadow = Image.new("RGBA", (work_size, work_size), SHADOW_COLOR)
+    shadow.putalpha(alpha.point(lambda a: int(a * (SHADOW_COLOR[3] / 255.0))))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=max(3, work_size // 55)))
+
+    out = Image.new("RGBA", (work_size, work_size), (0, 0, 0, 0))
+    dy = max(2, work_size // 96)
+    out.alpha_composite(shadow, (0, dy))
+    out.alpha_composite(text_white, (0, 0))
 
     if size != work_size:
-        return img.resize((size, size), Image.Resampling.LANCZOS)
-    return img
+        return out.resize((size, size), Image.Resampling.LANCZOS)
+    return out
+
+
+def render_legacy_icon(label: str, size: int) -> Image.Image:
+    """Полная безрамочная иконка (небо + облака + белый текст с тенью) для Play Store и legacy."""
+    work_size = max(512, size)
+    bg = load_sky_background(work_size, adaptive_bleed=False)
+    fg = render_foreground_text(label, work_size, safe_fraction=0.84)
+    # Смещаем текст чуть выше середины, чтобы он парил в чистом голубом небе над облаками
+    bg.alpha_composite(fg, (0, -int(work_size * 0.03)))
+    if size != work_size:
+        return bg.resize((size, size), Image.Resampling.LANCZOS)
+    return bg
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate strict book-style Android launcher icons")
+    parser = argparse.ArgumentParser(description="Generate frameless sky-and-clouds Android launcher icons")
     parser.add_argument("--lang", required=True, help="Language code from config/languages.json")
     parser.add_argument("--res-dir", required=True, help="Android res directory")
     parser.add_argument("--play-icon", default="", help="Optional path for 512x512 Play Store icon")
@@ -215,17 +243,21 @@ def main() -> None:
         "mipmap-xxxhdpi": (192, 432),
     }
 
-    # Рендерим базовые 512px иконки один раз и масштабируем в нужные плотности
-    base_legacy = render_icon(label, 512, adaptive_foreground=False)
-    base_fg = render_icon(label, 512, adaptive_foreground=True)
+    base_legacy = render_legacy_icon(label, 512)
+    base_bg = load_sky_background(512, adaptive_bleed=True)
+    # Для adaptive foreground безопасная зона — центральные 60% (текст чуть выше облаков)
+    fg_raw = render_foreground_text(label, 512, safe_fraction=0.60)
+    base_fg = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    base_fg.alpha_composite(fg_raw, (0, -14))
 
-    for folder, (legacy_px, fg_px) in densities.items():
+    for folder, (legacy_px, adaptive_px) in densities.items():
         out_dir = res_dir / folder
         out_dir.mkdir(parents=True, exist_ok=True)
         scaled_legacy = base_legacy.resize((legacy_px, legacy_px), Image.Resampling.LANCZOS)
         scaled_legacy.save(out_dir / "ic_launcher.png")
         scaled_legacy.save(out_dir / "ic_launcher_round.png")
-        base_fg.resize((fg_px, fg_px), Image.Resampling.LANCZOS).save(out_dir / "ic_launcher_foreground.png")
+        base_bg.resize((adaptive_px, adaptive_px), Image.Resampling.LANCZOS).save(out_dir / "ic_launcher_background.png")
+        base_fg.resize((adaptive_px, adaptive_px), Image.Resampling.LANCZOS).save(out_dir / "ic_launcher_foreground.png")
 
     if args.play_icon:
         play_path = Path(args.play_icon)
@@ -233,7 +265,7 @@ def main() -> None:
         base_legacy.save(play_path)
 
     engine = "macOS CoreText" if HAS_APPKIT else "Pillow"
-    print(f"[{args.lang}] Сгенерированы иконки ({engine}) с надписью '{label}'")
+    print(f"[{args.lang}] Сгенерированы небесные иконки ({engine}) с надписью '{label}'")
 
 
 if __name__ == "__main__":
