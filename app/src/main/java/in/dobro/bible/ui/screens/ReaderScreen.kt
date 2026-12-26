@@ -5,6 +5,9 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -75,9 +78,12 @@ import `in`.dobro.bible.data.ReaderFontFamily
 import `in`.dobro.bible.data.ReaderSettings
 import `in`.dobro.bible.data.Verse
 import `in`.dobro.bible.ui.components.buildHighlightedVerse
+import `in`.dobro.bible.ui.components.readerGestures
 import `in`.dobro.bible.ui.theme.LocalReaderPalette
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun ReaderScreen(
@@ -85,6 +91,11 @@ fun ReaderScreen(
     meta: BibleMeta,
     loadVerses: suspend (Int, Int) -> List<Verse>,
     onPageSelected: (Int) -> Unit,
+    onNextChapter: () -> ChapterPage?,
+    onPreviousChapter: () -> ChapterPage?,
+    onNextBook: () -> ChapterPage?,
+    onPreviousBook: () -> ChapterPage?,
+    onFontSizeChange: (Float) -> Unit,
     onScrollPositionChanged: (bookId: Int, chapter: Int, scrollIndex: Int, scrollOffset: Int) -> Unit,
     onConsumeScrollRestore: () -> Unit,
     onOpenBooks: () -> Unit,
@@ -112,15 +123,33 @@ fun ReaderScreen(
             }
     }
 
-    // Синхронизируем программные переходы (выбор книги / поиск / закладки) -> Pager
+    // Синхронизируем программные переходы (выбор книги / жесты / поиск / закладки) -> Pager
     LaunchedEffect(state.currentPageIndex) {
         if (state.pages.isNotEmpty() && pagerState.currentPage != state.currentPageIndex) {
-            pagerState.scrollToPage(state.currentPageIndex)
+            if (kotlin.math.abs(pagerState.currentPage - state.currentPageIndex) == 1) {
+                pagerState.animateScrollToPage(state.currentPageIndex)
+            } else {
+                pagerState.scrollToPage(state.currentPageIndex)
+            }
         }
     }
 
     val currentPage = state.currentPage
     val bookmarkedKeys = remember(state.bookmarks) { state.bookmarkedKeys }
+
+    // Краткая строгая плашка-подсказка при жесте зума или смены книги
+    var gestureHudText by remember { mutableStateOf<String?>(null) }
+    var gestureHudNonce by remember { mutableStateOf(0) }
+    LaunchedEffect(gestureHudNonce) {
+        if (gestureHudText != null) {
+            delay(1100)
+            gestureHudText = null
+        }
+    }
+    fun showHud(text: String) {
+        gestureHudText = text
+        gestureHudNonce++
+    }
 
     // Текущий выделенный стих для нижней панели действий
     var selectedVerseData by remember { mutableStateOf<Pair<ChapterPage, Verse>?>(null) }
@@ -208,16 +237,74 @@ fun ReaderScreen(
                     )
                 }
             }
+
+            // Строгий плавающий индикатор жеста (шрифт / книга / глава)
+            AnimatedVisibility(
+                visible = gestureHudText != null,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 12.dp),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = palette.surfaceElevated.copy(alpha = 0.94f),
+                    border = BorderStroke(0.5.dp, palette.accent.copy(alpha = 0.5f)),
+                ) {
+                    Text(
+                        text = gestureHudText.orEmpty(),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = palette.textPrimary,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                    )
+                }
+            }
         }
 
         HorizontalDivider(color = palette.divider, thickness = 0.5.dp)
 
-        // 2. Полотно чтения глав (HorizontalPager)
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        // 2. Полотно чтения глав (HorizontalPager + мультитач жесты)
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .readerGestures(
+                    currentFontSizeSp = state.settings.fontSizeSp,
+                    onNextChapter = {
+                        onNextChapter()?.let { next ->
+                            val chLabel = if (next.bookId == 19) meta.psalmLabel else meta.chapterLabel
+                            showHud("${next.bookName} · $chLabel ${next.chapter}")
+                        }
+                    },
+                    onPreviousChapter = {
+                        onPreviousChapter()?.let { prev ->
+                            val chLabel = if (prev.bookId == 19) meta.psalmLabel else meta.chapterLabel
+                            showHud("${prev.bookName} · $chLabel ${prev.chapter}")
+                        }
+                    },
+                    onNextBook = {
+                        onNextBook()?.let { next ->
+                            showHud(next.bookName)
+                        }
+                    },
+                    onPreviousBook = {
+                        onPreviousBook()?.let { prev ->
+                            showHud(prev.bookName)
+                        }
+                    },
+                    onFontSizeChange = { newSize ->
+                        onFontSizeChange(newSize)
+                        showHud("${newSize.roundToInt()} pt")
+                    },
+                ),
+        ) {
             if (state.pages.isNotEmpty()) {
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
+                    userScrollEnabled = false,
                     beyondViewportPageCount = 1,
                 ) { pageIndex ->
                     val page = state.pages[pageIndex]
@@ -245,6 +332,30 @@ fun ReaderScreen(
                                 selectedVerseData = page to verse
                             }
                         },
+                    )
+                }
+            }
+
+            // Строгий плавающий индикатор жеста (шрифт / книга / глава)
+            AnimatedVisibility(
+                visible = gestureHudText != null,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 12.dp),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = palette.surfaceElevated.copy(alpha = 0.94f),
+                    border = BorderStroke(0.5.dp, palette.accent.copy(alpha = 0.5f)),
+                ) {
+                    Text(
+                        text = gestureHudText.orEmpty(),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = palette.textPrimary,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                     )
                 }
             }
@@ -296,6 +407,30 @@ fun ReaderScreen(
                         label = if (isBookmarked) "★" else "☆",
                         highlighted = isBookmarked,
                         onClick = { onToggleBookmark(selPage, selVerse) },
+                    )
+                }
+            }
+
+            // Строгий плавающий индикатор жеста (шрифт / книга / глава)
+            AnimatedVisibility(
+                visible = gestureHudText != null,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 12.dp),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = palette.surfaceElevated.copy(alpha = 0.94f),
+                    border = BorderStroke(0.5.dp, palette.accent.copy(alpha = 0.5f)),
+                ) {
+                    Text(
+                        text = gestureHudText.orEmpty(),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = palette.textPrimary,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                     )
                 }
             }
@@ -352,6 +487,30 @@ fun ReaderScreen(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         tint = if (pagerState.currentPage < state.pages.lastIndex) palette.textSecondary else palette.divider,
+                    )
+                }
+            }
+
+            // Строгий плавающий индикатор жеста (шрифт / книга / глава)
+            AnimatedVisibility(
+                visible = gestureHudText != null,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 12.dp),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = palette.surfaceElevated.copy(alpha = 0.94f),
+                    border = BorderStroke(0.5.dp, palette.accent.copy(alpha = 0.5f)),
+                ) {
+                    Text(
+                        text = gestureHudText.orEmpty(),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = palette.textPrimary,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                     )
                 }
             }

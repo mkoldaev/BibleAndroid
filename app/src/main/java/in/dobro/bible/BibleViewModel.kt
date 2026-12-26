@@ -163,6 +163,42 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
         return idx
     }
 
+    fun goToNextChapter(): ChapterPage? {
+        val state = _uiState.value
+        val nextIdx = state.currentPageIndex + 1
+        if (nextIdx > state.pages.lastIndex) return null
+        onPageSelected(nextIdx)
+        return state.pages[nextIdx]
+    }
+
+    fun goToPreviousChapter(): ChapterPage? {
+        val state = _uiState.value
+        val prevIdx = state.currentPageIndex - 1
+        if (prevIdx < 0) return null
+        onPageSelected(prevIdx)
+        return state.pages[prevIdx]
+    }
+
+    fun goToNextBook(): ChapterPage? {
+        val state = _uiState.value
+        val curBookId = state.currentPage?.bookId ?: return null
+        val curBookIdx = state.books.indexOfFirst { it.id == curBookId }
+        if (curBookIdx < 0 || curBookIdx >= state.books.lastIndex) return null
+        val nextBook = state.books[curBookIdx + 1]
+        val newPageIdx = navigateTo(nextBook.id, 1)
+        return state.pages.getOrNull(newPageIdx)
+    }
+
+    fun goToPreviousBook(): ChapterPage? {
+        val state = _uiState.value
+        val curBookId = state.currentPage?.bookId ?: return null
+        val curBookIdx = state.books.indexOfFirst { it.id == curBookId }
+        if (curBookIdx <= 0) return null
+        val prevBook = state.books[curBookIdx - 1]
+        val newPageIdx = navigateTo(prevBook.id, 1)
+        return state.pages.getOrNull(newPageIdx)
+    }
+
     fun clearHighlight() {
         _uiState.update { it.copy(highlightVerseNumber = null, highlightTerms = emptyList()) }
     }
