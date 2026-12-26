@@ -3,6 +3,7 @@ package `in`.dobro.bible.data
 import android.content.Context
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import `in`.dobro.bible.BuildConfig
 import `in`.dobro.bible.search.ParsedQuery
 import `in`.dobro.bible.search.QueryBuilder
@@ -45,8 +46,23 @@ class BibleRepository(private val context: Context) {
         connection?.let { return it }
         val dbFile = ensureDatabaseFile()
         val conn = driver.open(dbFile.absolutePath)
+        // Оптимизация памяти под read-only БД: лимит кэша 1.5 МБ вместо 8 МБ по умолчанию
+        runCatching {
+            conn.execSQL("PRAGMA query_only = ON;")
+            conn.execSQL("PRAGMA cache_size = -1500;")
+            conn.execSQL("PRAGMA temp_store = MEMORY;")
+            conn.execSQL("PRAGMA mmap_size = 0;")
+        }
         connection = conn
         return conn
+    }
+
+    suspend fun shrinkMemory() = withContext(Dispatchers.IO) {
+        dbMutex.withLock {
+            connection?.let { conn ->
+                runCatching { conn.execSQL("PRAGMA shrink_memory;") }
+            }
+        }
     }
 
     suspend fun loadMeta(): BibleMeta = withContext(Dispatchers.IO) {

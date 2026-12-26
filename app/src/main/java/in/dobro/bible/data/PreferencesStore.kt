@@ -8,16 +8,30 @@ class PreferencesStore(context: Context) {
 
     private val prefs = context.getSharedPreferences("bible_reader_prefs", Context.MODE_PRIVATE)
 
-    fun loadPosition(): Pair<Int, Int> {
+    fun loadPosition(): ReadingPosition {
         val bookId = prefs.getInt(KEY_BOOK_ID, 1)
         val chapter = prefs.getInt(KEY_CHAPTER, 1)
-        return bookId to chapter
+        val scrollIndex = prefs.getInt(KEY_SCROLL_INDEX, 0).coerceAtLeast(0)
+        val scrollOffset = prefs.getInt(KEY_SCROLL_OFFSET, 0).coerceAtLeast(0)
+        return ReadingPosition(
+            bookId = bookId,
+            chapter = chapter,
+            scrollIndex = scrollIndex,
+            scrollOffset = scrollOffset,
+        )
     }
 
-    fun savePosition(bookId: Int, chapter: Int) {
+    fun savePosition(
+        bookId: Int,
+        chapter: Int,
+        scrollIndex: Int = 0,
+        scrollOffset: Int = 0,
+    ) {
         prefs.edit()
             .putInt(KEY_BOOK_ID, bookId)
             .putInt(KEY_CHAPTER, chapter)
+            .putInt(KEY_SCROLL_INDEX, scrollIndex.coerceAtLeast(0))
+            .putInt(KEY_SCROLL_OFFSET, scrollOffset.coerceAtLeast(0))
             .apply()
     }
 
@@ -25,9 +39,9 @@ class PreferencesStore(context: Context) {
         val fontSize = prefs.getFloat(KEY_FONT_SIZE, ReaderSettings.DEFAULT_FONT_SIZE_SP)
             .coerceIn(ReaderSettings.MIN_FONT_SIZE_SP, ReaderSettings.MAX_FONT_SIZE_SP)
         val fontFamily = runCatching {
-            ReaderFontFamily.valueOf(prefs.getString(KEY_FONT_FAMILY, ReaderFontFamily.SERIF.name)!!)
-        }.getOrDefault(ReaderFontFamily.SERIF)
-        val lineSpacing = prefs.getFloat(KEY_LINE_SPACING, 1.6f).coerceIn(1.35f, 2.0f)
+            ReaderFontFamily.valueOf(prefs.getString(KEY_FONT_FAMILY, ReaderFontFamily.SANS.name)!!)
+        }.getOrDefault(ReaderFontFamily.SANS)
+        val lineSpacing = prefs.getFloat(KEY_LINE_SPACING, 1.55f).coerceIn(1.35f, 2.0f)
         val theme = runCatching {
             ReaderThemeMode.valueOf(prefs.getString(KEY_THEME, ReaderThemeMode.SYSTEM.name)!!)
         }.getOrDefault(ReaderThemeMode.SYSTEM)
@@ -88,6 +102,8 @@ class PreferencesStore(context: Context) {
     private companion object {
         const val KEY_BOOK_ID = "last_book_id"
         const val KEY_CHAPTER = "last_chapter"
+        const val KEY_SCROLL_INDEX = "last_scroll_index"
+        const val KEY_SCROLL_OFFSET = "last_scroll_offset"
         const val KEY_FONT_SIZE = "font_size_sp"
         const val KEY_FONT_FAMILY = "font_family"
         const val KEY_LINE_SPACING = "line_spacing"

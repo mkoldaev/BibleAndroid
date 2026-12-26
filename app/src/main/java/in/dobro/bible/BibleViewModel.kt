@@ -29,6 +29,7 @@ data class BibleUiState(
     val books: List<Book> = emptyList(),
     val pages: List<ChapterPage> = emptyList(),
     val currentPageIndex: Int = 0,
+    val pendingScrollRestore: Pair<Int, Int>? = null,
     val settings: ReaderSettings = ReaderSettings(),
     val bookmarks: List<Bookmark> = emptyList(),
     val selectedVerseKey: String? = null,
@@ -57,8 +58,10 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
     )
     val uiState: StateFlow<BibleUiState> = _uiState.asStateFlow()
 
-    private val chapterCache = LinkedHashMap<Pair<Int, Int>, List<Verse>>(24, 0.75f, true)
+    private val chapterCache = LinkedHashMap<Pair<Int, Int>, List<Verse>>(10, 0.75f, true)
     private var searchJob: Job? = null
+    private var saveSettingsJob: Job? = null
+    private var settingsDirty: Boolean = false
 
     init {
         viewModelScope.launch {
@@ -71,9 +74,19 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
             }
-            val (savedBook, savedChapter) = prefs.loadPosition()
-            val startIndex = pages.indexOfFirst { it.bookId == savedBook && it.chapter == savedChapter }
-                .takeIf { it >= 0 } ?: 0
+            val savedPos = prefs.loadPosition()
+            val startIndex = pages.indexOfFirst {
+                it.bookId == savedPos.bookId && it.chapter == savedPos.chapter
+            }.takeIf { it >= 0 } ?: 0
+
+            val restoreScroll = if (
+                startIndex >= 0 &&
+                (savedPos.scrollIndex > 0 || savedPos.scrollOffset > 0)
+            ) {
+                savedPos.scrollIndex to savedPos.scrollOffset
+            } else {
+                null
+            }
 
             _uiState.update {
                 it.copy(
@@ -82,6 +95,7 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
                     books = books,
                     pages = pages,
                     currentPageIndex = startIndex,
+                    pendingScrollRestore = restoreScroll,
                 )
             }
         }
@@ -94,7 +108,7 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
         }
         val loaded = repository.loadChapter(bookId, chapter)
         synchronized(chapterCache) {
-            if (chapterCache.size > 30) {
+            if (chapterCache.size >= MAX_CACHED_CHAPTERS) {
                 val eldest = chapterCache.entries.firstOrNull()?.key
                 if (eldest != null) chapterCache.remove(eldest)
             }
@@ -103,19 +117,47 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
         return loaded
     }
 
+    fun onTrimMemory() {
+        synchronized(chapterCache) {
+            chapterCache.clear()
+        }
+        viewModelScope.launch {
+            repository.shrinkMemory()
+        }
+    }
+
+    fun flushPendingSettings() {
+        saveSettingsJob?.cancel()
+        if (settingsDirty) {
+            settingsDirty = false
+            prefs.saveSettings(_uiState.value.settings)
+        }
+    }
+
     fun onPageSelected(index: Int) {
-        val pages = _uiState.value.pages
-        val page = pages.getOrNull(index) ?: return
-        prefs.savePosition(page.bookId, page.chapter)
-        _uiState.update { state ->
-            val clearHighlight = state.currentPageIndex != index
-            state.copy(
+        val state = _uiState.value
+        val page = state.pages.getOrNull(index) ?: return
+        if (state.currentPageIndex == index) return
+        prefs.savePosition(page.bookId, page.chapter, scrollIndex = 0, scrollOffset = 0)
+        _uiState.update { cur ->
+            cur.copy(
                 currentPageIndex = index,
-                selectedVerseKey = if (clearHighlight) null else state.selectedVerseKey,
-                highlightVerseNumber = if (clearHighlight) null else state.highlightVerseNumber,
-                highlightTerms = if (clearHighlight) emptyList() else state.highlightTerms,
+                pendingScrollRestore = null,
+                selectedVerseKey = null,
+                highlightVerseNumber = null,
+                highlightTerms = emptyList(),
             )
         }
+    }
+
+    fun onScrollPositionChanged(bookId: Int, chapter: Int, scrollIndex: Int, scrollOffset: Int) {
+        val current = _uiState.value.currentPage ?: return
+        if (current.bookId != bookId || current.chapter != chapter) return
+        prefs.savePosition(bookId, chapter, scrollIndex, scrollOffset)
+    }
+
+    fun consumePendingScrollRestore() {
+        _uiState.update { it.copy(pendingScrollRestore = null) }
     }
 
     fun navigateTo(
@@ -126,16 +168,54 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
     ): Int {
         val idx = _uiState.value.pages.indexOfFirst { it.bookId == bookId && it.chapter == chapter }
         if (idx < 0) return _uiState.value.currentPageIndex
-        prefs.savePosition(bookId, chapter)
+        val initialIdx = if (highlightVerse != null) highlightVerse else 0
+        prefs.savePosition(bookId, chapter, scrollIndex = initialIdx, scrollOffset = 0)
         _uiState.update {
             it.copy(
                 currentPageIndex = idx,
+                pendingScrollRestore = null,
                 selectedVerseKey = null,
                 highlightVerseNumber = highlightVerse,
                 highlightTerms = highlightTerms,
             )
         }
         return idx
+    }
+
+    fun goToNextChapter(): ChapterPage? {
+        val state = _uiState.value
+        val nextIdx = state.currentPageIndex + 1
+        if (nextIdx > state.pages.lastIndex) return null
+        onPageSelected(nextIdx)
+        return state.pages[nextIdx]
+    }
+
+    fun goToPreviousChapter(): ChapterPage? {
+        val state = _uiState.value
+        val prevIdx = state.currentPageIndex - 1
+        if (prevIdx < 0) return null
+        onPageSelected(prevIdx)
+        return state.pages[prevIdx]
+    }
+
+    fun goToNextBook(): ChapterPage? {
+        val state = _uiState.value
+        val curBookId = state.currentPage?.bookId ?: return null
+        val curBookIdx = state.books.indexOfFirst { it.id == curBookId }
+        if (curBookIdx < 0 || curBookIdx >= state.books.lastIndex) return null
+        val nextBook = state.books[curBookIdx + 1]
+        val newPageIdx = navigateTo(nextBook.id, 1)
+        return state.pages.getOrNull(newPageIdx)
+    }
+
+    fun goToPreviousBook(): ChapterPage? {
+        val state = _uiState.value
+        val curBookId = state.currentPage?.bookId ?: return null
+        val curBookIdx = state.books.indexOfFirst { it.id == curBookId }
+        if (curBookIdx <= 0) return null
+        val prevBook = state.books[curBookIdx - 1]
+        val newPageIdx = navigateTo(prevBook.id, 1)
+        return state.pages.getOrNull(newPageIdx)
     }
 
     fun clearHighlight() {
@@ -180,30 +260,45 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
 
     fun updateFontSize(sizeSp: Float) {
         val clamped = sizeSp.coerceIn(ReaderSettings.MIN_FONT_SIZE_SP, ReaderSettings.MAX_FONT_SIZE_SP)
-        updateSettings { it.copy(fontSizeSp = clamped) }
+        updateSettings(debounced = true) { it.copy(fontSizeSp = clamped) }
     }
 
     fun updateFontFamily(family: ReaderFontFamily) {
-        updateSettings { it.copy(fontFamily = family) }
+        updateSettings(debounced = false) { it.copy(fontFamily = family) }
     }
 
     fun updateLineSpacing(multiplier: Float) {
-        updateSettings { it.copy(lineHeightMultiplier = multiplier) }
+        updateSettings(debounced = false) { it.copy(lineHeightMultiplier = multiplier) }
     }
 
     fun updateThemeMode(mode: ReaderThemeMode) {
-        updateSettings { it.copy(themeMode = mode) }
+        updateSettings(debounced = false) { it.copy(themeMode = mode) }
     }
 
     fun resetAppearance() {
-        updateSettings { ReaderSettings() }
+        updateSettings(debounced = false) { ReaderSettings() }
     }
 
-    private fun updateSettings(transform: (ReaderSettings) -> ReaderSettings) {
+    private fun updateSettings(debounced: Boolean, transform: (ReaderSettings) -> ReaderSettings) {
+        var updated: ReaderSettings? = null
         _uiState.update { state ->
-            val updated = transform(state.settings)
-            prefs.saveSettings(updated)
-            state.copy(settings = updated)
+            transform(state.settings).also {
+                updated = it
+            }.let { state.copy(settings = it) }
+        }
+        val toSave = updated ?: return
+        if (debounced) {
+            settingsDirty = true
+            saveSettingsJob?.cancel()
+            saveSettingsJob = viewModelScope.launch {
+                delay(250)
+                settingsDirty = false
+                prefs.saveSettings(toSave)
+            }
+        } else {
+            saveSettingsJob?.cancel()
+            settingsDirty = false
+            prefs.saveSettings(toSave)
         }
     }
 
@@ -246,6 +341,11 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         super.onCleared()
+        flushPendingSettings()
         repository.close()
+    }
+
+    private companion object {
+        const val MAX_CACHED_CHAPTERS = 8
     }
 }

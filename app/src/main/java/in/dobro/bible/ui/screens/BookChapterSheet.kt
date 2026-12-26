@@ -190,8 +190,8 @@ fun BookChapterSheet(
                                 )
                                 Text(
                                     text = book.name,
-                                    fontSize = 15.sp,
-                                    fontFamily = FontFamily.Serif,
+                                    fontSize = 16.sp,
+                                    fontFamily = FontFamily.SansSerif,
                                     fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
                                     color = if (isCurrent) palette.accent else palette.textPrimary,
                                     maxLines = 1,
@@ -228,8 +228,8 @@ fun BookChapterSheet(
                     }
                     Text(
                         text = activeBook.name,
-                        fontSize = 17.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontSize = 18.sp,
+                        fontFamily = FontFamily.SansSerif,
                         fontWeight = FontWeight.SemiBold,
                         color = palette.textPrimary,
                         maxLines = 1,

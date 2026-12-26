@@ -159,17 +159,17 @@ fun AppearanceSheet(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 ChoicePill(
-                    label = meta.str("ui_font_serif", "Serif"),
-                    selected = settings.fontFamily == ReaderFontFamily.SERIF,
-                    fontFamily = FontFamily.Serif,
-                    onClick = { onFontFamilyChange(ReaderFontFamily.SERIF) },
-                    modifier = Modifier.weight(1f),
-                )
-                ChoicePill(
                     label = meta.str("ui_font_sans", "Sans"),
                     selected = settings.fontFamily == ReaderFontFamily.SANS,
                     fontFamily = FontFamily.SansSerif,
                     onClick = { onFontFamilyChange(ReaderFontFamily.SANS) },
+                    modifier = Modifier.weight(1f),
+                )
+                ChoicePill(
+                    label = meta.str("ui_font_serif", "Serif"),
+                    selected = settings.fontFamily == ReaderFontFamily.SERIF,
+                    fontFamily = FontFamily.Serif,
+                    onClick = { onFontFamilyChange(ReaderFontFamily.SERIF) },
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -187,7 +187,7 @@ fun AppearanceSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                listOf(1.45f to "1.45×", 1.6f to "1.6×", 1.85f to "1.85×").forEach { (value, label) ->
+                listOf(1.4f to "1.4×", 1.55f to "1.55×", 1.8f to "1.8×").forEach { (value, label) ->
                     ChoicePill(
                         label = label,
                         selected = kotlin.math.abs(settings.lineHeightMultiplier - value) < 0.05f,

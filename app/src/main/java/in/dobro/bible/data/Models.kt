@@ -35,6 +35,13 @@ data class ChapterPage(
     val totalChaptersInBook: Int,
 )
 
+data class ReadingPosition(
+    val bookId: Int = 1,
+    val chapter: Int = 1,
+    val scrollIndex: Int = 0,
+    val scrollOffset: Int = 0,
+)
+
 data class SearchHit(
     val verseId: Int,
     val bookId: Int,
@@ -75,13 +82,13 @@ enum class ReaderFontFamily {
 
 data class ReaderSettings(
     val fontSizeSp: Float = DEFAULT_FONT_SIZE_SP,
-    val fontFamily: ReaderFontFamily = ReaderFontFamily.SERIF,
-    val lineHeightMultiplier: Float = 1.6f,
+    val fontFamily: ReaderFontFamily = ReaderFontFamily.SANS,
+    val lineHeightMultiplier: Float = 1.55f,
     val themeMode: ReaderThemeMode = ReaderThemeMode.SYSTEM,
 ) {
     companion object {
-        const val DEFAULT_FONT_SIZE_SP = 15f
-        const val MIN_FONT_SIZE_SP = 12f
-        const val MAX_FONT_SIZE_SP = 34f
+        const val DEFAULT_FONT_SIZE_SP = 17f
+        const val MIN_FONT_SIZE_SP = 13f
+        const val MAX_FONT_SIZE_SP = 36f
     }
 }

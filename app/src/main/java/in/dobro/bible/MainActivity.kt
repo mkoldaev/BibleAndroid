@@ -44,6 +44,18 @@ class MainActivity : ComponentActivity() {
             BibleAppRoot(viewModel = viewModel)
         }
     }
+
+    override fun onStop() {
+        super.onStop()
+        viewModel.flushPendingSettings()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN) {
+            viewModel.onTrimMemory()
+        }
+    }
 }
 
 @Composable
@@ -111,6 +123,13 @@ private fun BibleAppRoot(viewModel: BibleViewModel) {
                     meta = meta,
                     loadVerses = viewModel::getVerses,
                     onPageSelected = viewModel::onPageSelected,
+                    onNextChapter = viewModel::goToNextChapter,
+                    onPreviousChapter = viewModel::goToPreviousChapter,
+                    onNextBook = viewModel::goToNextBook,
+                    onPreviousBook = viewModel::goToPreviousBook,
+                    onFontSizeChange = viewModel::updateFontSize,
+                    onScrollPositionChanged = viewModel::onScrollPositionChanged,
+                    onConsumeScrollRestore = viewModel::consumePendingScrollRestore,
                     onOpenBooks = { showBooks = true },
                     onOpenSearch = { showSearch = true },
                     onOpenAppearance = { showAppearance = true },

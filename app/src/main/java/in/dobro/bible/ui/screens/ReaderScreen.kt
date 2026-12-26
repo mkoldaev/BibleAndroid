@@ -5,6 +5,9 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,6 +46,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +58,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -71,9 +78,12 @@ import `in`.dobro.bible.data.ReaderFontFamily
 import `in`.dobro.bible.data.ReaderSettings
 import `in`.dobro.bible.data.Verse
 import `in`.dobro.bible.ui.components.buildHighlightedVerse
+import `in`.dobro.bible.ui.components.readerGestures
 import `in`.dobro.bible.ui.theme.LocalReaderPalette
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun ReaderScreen(
@@ -81,6 +91,13 @@ fun ReaderScreen(
     meta: BibleMeta,
     loadVerses: suspend (Int, Int) -> List<Verse>,
     onPageSelected: (Int) -> Unit,
+    onNextChapter: () -> ChapterPage?,
+    onPreviousChapter: () -> ChapterPage?,
+    onNextBook: () -> ChapterPage?,
+    onPreviousBook: () -> ChapterPage?,
+    onFontSizeChange: (Float) -> Unit,
+    onScrollPositionChanged: (bookId: Int, chapter: Int, scrollIndex: Int, scrollOffset: Int) -> Unit,
+    onConsumeScrollRestore: () -> Unit,
     onOpenBooks: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenAppearance: () -> Unit,
@@ -106,15 +123,33 @@ fun ReaderScreen(
             }
     }
 
-    // Синхронизируем программные переходы (выбор книги / поиск / закладки) -> Pager
+    // Синхронизируем программные переходы (выбор книги / жесты / поиск / закладки) -> Pager
     LaunchedEffect(state.currentPageIndex) {
         if (state.pages.isNotEmpty() && pagerState.currentPage != state.currentPageIndex) {
-            pagerState.scrollToPage(state.currentPageIndex)
+            if (kotlin.math.abs(pagerState.currentPage - state.currentPageIndex) == 1) {
+                pagerState.animateScrollToPage(state.currentPageIndex)
+            } else {
+                pagerState.scrollToPage(state.currentPageIndex)
+            }
         }
     }
 
     val currentPage = state.currentPage
     val bookmarkedKeys = remember(state.bookmarks) { state.bookmarkedKeys }
+
+    // Краткая строгая плашка-подсказка при жесте зума или смены книги
+    var gestureHudText by remember { mutableStateOf<String?>(null) }
+    var gestureHudNonce by remember { mutableStateOf(0) }
+    LaunchedEffect(gestureHudNonce) {
+        if (gestureHudText != null) {
+            delay(1100)
+            gestureHudText = null
+        }
+    }
+    fun showHud(text: String) {
+        gestureHudText = text
+        gestureHudNonce++
+    }
 
     // Текущий выделенный стих для нижней панели действий
     var selectedVerseData by remember { mutableStateOf<Pair<ChapterPage, Verse>?>(null) }
@@ -150,8 +185,8 @@ fun ReaderScreen(
             ) {
                 Text(
                     text = if (currentPage != null) "${currentPage.bookName} ${currentPage.chapter}" else meta.nativeName,
-                    fontSize = 17.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = 18.sp,
+                    fontFamily = FontFamily.SansSerif,
                     fontWeight = FontWeight.SemiBold,
                     color = palette.textPrimary,
                     maxLines = 1,
@@ -187,7 +222,7 @@ fun ReaderScreen(
                     Text(
                         text = "Aa",
                         fontSize = 16.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = FontFamily.SansSerif,
                         fontWeight = FontWeight.Medium,
                         color = palette.textPrimary,
                     )
@@ -197,7 +232,7 @@ fun ReaderScreen(
                     Icon(
                         imageVector = if (state.bookmarks.isNotEmpty()) Icons.Filled.Star else Icons.Outlined.Star,
                         contentDescription = meta.str("ui_bookmarks_title", "Bookmarks"),
-                        tint = if (state.bookmarks.isNotEmpty()) palette.accent else palette.textPrimary,
+                        tint = if (state.bookmarks.isNotEmpty()) palette.accent else palette.textSecondary,
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -206,12 +241,46 @@ fun ReaderScreen(
 
         HorizontalDivider(color = palette.divider, thickness = 0.5.dp)
 
-        // 2. Полотно чтения глав (HorizontalPager)
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        // 2. Полотно чтения глав (HorizontalPager + мультитач жесты)
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .readerGestures(
+                    currentFontSizeSp = state.settings.fontSizeSp,
+                    onNextChapter = {
+                        onNextChapter()?.let { next ->
+                            val chLabel = if (next.bookId == 19) meta.psalmLabel else meta.chapterLabel
+                            showHud("${next.bookName} · $chLabel ${next.chapter}")
+                        }
+                    },
+                    onPreviousChapter = {
+                        onPreviousChapter()?.let { prev ->
+                            val chLabel = if (prev.bookId == 19) meta.psalmLabel else meta.chapterLabel
+                            showHud("${prev.bookName} · $chLabel ${prev.chapter}")
+                        }
+                    },
+                    onNextBook = {
+                        onNextBook()?.let { next ->
+                            showHud(next.bookName)
+                        }
+                    },
+                    onPreviousBook = {
+                        onPreviousBook()?.let { prev ->
+                            showHud(prev.bookName)
+                        }
+                    },
+                    onFontSizeChange = { newSize ->
+                        onFontSizeChange(newSize)
+                        showHud("${newSize.roundToInt()} pt")
+                    },
+                ),
+        ) {
             if (state.pages.isNotEmpty()) {
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
+                    userScrollEnabled = false,
                     beyondViewportPageCount = 1,
                 ) { pageIndex ->
                     val page = state.pages[pageIndex]
@@ -221,6 +290,10 @@ fun ReaderScreen(
                         meta = meta,
                         settings = state.settings,
                         loadVerses = loadVerses,
+                        isCurrent = isCurrent,
+                        pendingScrollRestore = if (isCurrent) state.pendingScrollRestore else null,
+                        onScrollPositionChanged = onScrollPositionChanged,
+                        onConsumeScrollRestore = onConsumeScrollRestore,
                         bookmarkedKeys = bookmarkedKeys,
                         selectedVerseKey = if (isCurrent) state.selectedVerseKey else null,
                         highlightVerseNumber = if (isCurrent) state.highlightVerseNumber else null,
@@ -235,6 +308,30 @@ fun ReaderScreen(
                                 selectedVerseData = page to verse
                             }
                         },
+                    )
+                }
+            }
+
+            // Строгий плавающий индикатор жеста (шрифт / книга / глава)
+            androidx.compose.animation.AnimatedVisibility(
+                visible = gestureHudText != null,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 12.dp),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = palette.surfaceElevated.copy(alpha = 0.94f),
+                    border = BorderStroke(0.5.dp, palette.accent.copy(alpha = 0.5f)),
+                ) {
+                    Text(
+                        text = gestureHudText.orEmpty(),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = palette.textPrimary,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                     )
                 }
             }
@@ -355,6 +452,10 @@ private fun ChapterPageView(
     meta: BibleMeta,
     settings: ReaderSettings,
     loadVerses: suspend (Int, Int) -> List<Verse>,
+    isCurrent: Boolean,
+    pendingScrollRestore: Pair<Int, Int>?,
+    onScrollPositionChanged: (bookId: Int, chapter: Int, scrollIndex: Int, scrollOffset: Int) -> Unit,
+    onConsumeScrollRestore: () -> Unit,
     bookmarkedKeys: Set<String>,
     selectedVerseKey: String?,
     highlightVerseNumber: Int?,
@@ -362,11 +463,23 @@ private fun ChapterPageView(
     onVerseTap: (Verse) -> Unit,
 ) {
     val palette = LocalReaderPalette.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val listState = rememberLazyListState()
     var verses by remember(page.bookId, page.chapter) { mutableStateOf<List<Verse>>(emptyList()) }
 
     LaunchedEffect(page.bookId, page.chapter) {
         verses = loadVerses(page.bookId, page.chapter)
+    }
+
+    // Восстанавливаем точную позицию курсора при повторном запуске приложения
+    LaunchedEffect(verses, pendingScrollRestore, isCurrent) {
+        val restore = pendingScrollRestore ?: return@LaunchedEffect
+        if (!isCurrent || verses.isEmpty()) return@LaunchedEffect
+        val maxIdx = verses.size // item 0 — заголовок, 1..verses.size — стихи
+        val targetIdx = restore.first.coerceIn(0, maxIdx)
+        val targetOffset = restore.second.coerceAtLeast(0)
+        listState.scrollToItem(targetIdx, targetOffset)
+        onConsumeScrollRestore()
     }
 
     // Автоскролл к найденному стиху при переходе из поиска или закладок
@@ -375,6 +488,42 @@ private fun ChapterPageView(
         val idx = verses.indexOfFirst { it.verse == target }
         if (idx >= 0) {
             listState.scrollToItem(idx + 1)
+            onScrollPositionChanged(page.bookId, page.chapter, idx + 1, 0)
+        }
+    }
+
+    // Сохраняем позицию прокрутки после каждой остановки скролла
+    LaunchedEffect(listState, isCurrent, page.bookId, page.chapter) {
+        if (!isCurrent) return@LaunchedEffect
+        snapshotFlow { listState.isScrollInProgress }
+            .distinctUntilChanged()
+            .collect { scrolling ->
+                if (!scrolling && verses.isNotEmpty() && pendingScrollRestore == null) {
+                    onScrollPositionChanged(
+                        page.bookId,
+                        page.chapter,
+                        listState.firstVisibleItemIndex,
+                        listState.firstVisibleItemScrollOffset,
+                    )
+                }
+            }
+    }
+
+    // Гарантированно сохраняем позицию курсора при уходе в фон / выходе из приложения
+    DisposableEffect(lifecycleOwner, isCurrent, page.bookId, page.chapter) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP && isCurrent && verses.isNotEmpty()) {
+                onScrollPositionChanged(
+                    page.bookId,
+                    page.chapter,
+                    listState.firstVisibleItemIndex,
+                    listState.firstVisibleItemScrollOffset,
+                )
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
@@ -389,7 +538,7 @@ private fun ChapterPageView(
         contentPadding = PaddingValues(top = 20.dp, bottom = 48.dp),
     ) {
         // Строгий книжный заголовок главы
-        item(key = "header_${page.bookId}_${page.chapter}") {
+        item(key = "header_${page.bookId}_${page.chapter}", contentType = "header") {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -399,8 +548,8 @@ private fun ChapterPageView(
             ) {
                 Text(
                     text = page.bookName,
-                    fontSize = (settings.fontSizeSp + 5f).coerceIn(19f, 30f).sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = (settings.fontSizeSp + 5f).coerceIn(21f, 32f).sp,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.SemiBold,
                     color = palette.textPrimary,
                     textAlign = TextAlign.Center,
@@ -428,7 +577,7 @@ private fun ChapterPageView(
             }
         }
 
-        items(verses, key = { it.id }) { verse ->
+        items(verses, key = { it.id }, contentType = { "verse" }) { verse ->
             val vKey = "${page.bookId}:${page.chapter}:${verse.verse}"
             val isSelected = selectedVerseKey == vKey
             val isHighlighted = highlightVerseNumber == verse.verse

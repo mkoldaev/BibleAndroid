@@ -108,8 +108,8 @@ fun BookmarksSheet(
                                 Spacer(modifier = Modifier.height(3.dp))
                                 Text(
                                     text = bm.preview,
-                                    fontSize = 14.sp,
-                                    fontFamily = FontFamily.Serif,
+                                    fontSize = 15.sp,
+                                    fontFamily = FontFamily.SansSerif,
                                     color = palette.textPrimary,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,

@@ -226,7 +226,7 @@ fun SearchScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 24.dp),
             ) {
-                items(results, key = { it.verseId }) { hit ->
+                items(results, key = { it.verseId }, contentType = { "search_hit" }) { hit ->
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
