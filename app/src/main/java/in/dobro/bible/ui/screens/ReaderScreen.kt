@@ -237,30 +237,6 @@ fun ReaderScreen(
                     )
                 }
             }
-
-            // Строгий плавающий индикатор жеста (шрифт / книга / глава)
-            AnimatedVisibility(
-                visible = gestureHudText != null,
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 12.dp),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = palette.surfaceElevated.copy(alpha = 0.94f),
-                    border = BorderStroke(0.5.dp, palette.accent.copy(alpha = 0.5f)),
-                ) {
-                    Text(
-                        text = gestureHudText.orEmpty(),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = palette.textPrimary,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                    )
-                }
-            }
         }
 
         HorizontalDivider(color = palette.divider, thickness = 0.5.dp)
@@ -337,7 +313,7 @@ fun ReaderScreen(
             }
 
             // Строгий плавающий индикатор жеста (шрифт / книга / глава)
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = gestureHudText != null,
                 enter = fadeIn(),
                 exit = fadeOut(),
@@ -410,30 +386,6 @@ fun ReaderScreen(
                     )
                 }
             }
-
-            // Строгий плавающий индикатор жеста (шрифт / книга / глава)
-            AnimatedVisibility(
-                visible = gestureHudText != null,
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 12.dp),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = palette.surfaceElevated.copy(alpha = 0.94f),
-                    border = BorderStroke(0.5.dp, palette.accent.copy(alpha = 0.5f)),
-                ) {
-                    Text(
-                        text = gestureHudText.orEmpty(),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = palette.textPrimary,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                    )
-                }
-            }
         } else {
             // Тонкая нижняя строка навигации по главам (в стиле BibleFullSearch)
             Row(
@@ -487,30 +439,6 @@ fun ReaderScreen(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         tint = if (pagerState.currentPage < state.pages.lastIndex) palette.textSecondary else palette.divider,
-                    )
-                }
-            }
-
-            // Строгий плавающий индикатор жеста (шрифт / книга / глава)
-            AnimatedVisibility(
-                visible = gestureHudText != null,
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 12.dp),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = palette.surfaceElevated.copy(alpha = 0.94f),
-                    border = BorderStroke(0.5.dp, palette.accent.copy(alpha = 0.5f)),
-                ) {
-                    Text(
-                        text = gestureHudText.orEmpty(),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = palette.textPrimary,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                     )
                 }
             }
