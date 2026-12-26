@@ -32,8 +32,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Pillow
-        run: pip install pillow
+      - name: Install Pillow and multilingual Noto fonts
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-cjk libraqm0
+          pip install pillow
 
       - name: Run unit tests
         run: |
