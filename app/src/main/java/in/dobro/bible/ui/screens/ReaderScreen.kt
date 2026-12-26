@@ -43,6 +43,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +55,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -81,6 +85,8 @@ fun ReaderScreen(
     meta: BibleMeta,
     loadVerses: suspend (Int, Int) -> List<Verse>,
     onPageSelected: (Int) -> Unit,
+    onScrollPositionChanged: (bookId: Int, chapter: Int, scrollIndex: Int, scrollOffset: Int) -> Unit,
+    onConsumeScrollRestore: () -> Unit,
     onOpenBooks: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenAppearance: () -> Unit,
@@ -221,6 +227,10 @@ fun ReaderScreen(
                         meta = meta,
                         settings = state.settings,
                         loadVerses = loadVerses,
+                        isCurrent = isCurrent,
+                        pendingScrollRestore = if (isCurrent) state.pendingScrollRestore else null,
+                        onScrollPositionChanged = onScrollPositionChanged,
+                        onConsumeScrollRestore = onConsumeScrollRestore,
                         bookmarkedKeys = bookmarkedKeys,
                         selectedVerseKey = if (isCurrent) state.selectedVerseKey else null,
                         highlightVerseNumber = if (isCurrent) state.highlightVerseNumber else null,
@@ -355,6 +365,10 @@ private fun ChapterPageView(
     meta: BibleMeta,
     settings: ReaderSettings,
     loadVerses: suspend (Int, Int) -> List<Verse>,
+    isCurrent: Boolean,
+    pendingScrollRestore: Pair<Int, Int>?,
+    onScrollPositionChanged: (bookId: Int, chapter: Int, scrollIndex: Int, scrollOffset: Int) -> Unit,
+    onConsumeScrollRestore: () -> Unit,
     bookmarkedKeys: Set<String>,
     selectedVerseKey: String?,
     highlightVerseNumber: Int?,
@@ -362,11 +376,23 @@ private fun ChapterPageView(
     onVerseTap: (Verse) -> Unit,
 ) {
     val palette = LocalReaderPalette.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val listState = rememberLazyListState()
     var verses by remember(page.bookId, page.chapter) { mutableStateOf<List<Verse>>(emptyList()) }
 
     LaunchedEffect(page.bookId, page.chapter) {
         verses = loadVerses(page.bookId, page.chapter)
+    }
+
+    // Восстанавливаем точную позицию курсора при повторном запуске приложения
+    LaunchedEffect(verses, pendingScrollRestore, isCurrent) {
+        val restore = pendingScrollRestore ?: return@LaunchedEffect
+        if (!isCurrent || verses.isEmpty()) return@LaunchedEffect
+        val maxIdx = verses.size // item 0 — заголовок, 1..verses.size — стихи
+        val targetIdx = restore.first.coerceIn(0, maxIdx)
+        val targetOffset = restore.second.coerceAtLeast(0)
+        listState.scrollToItem(targetIdx, targetOffset)
+        onConsumeScrollRestore()
     }
 
     // Автоскролл к найденному стиху при переходе из поиска или закладок
@@ -375,6 +401,42 @@ private fun ChapterPageView(
         val idx = verses.indexOfFirst { it.verse == target }
         if (idx >= 0) {
             listState.scrollToItem(idx + 1)
+            onScrollPositionChanged(page.bookId, page.chapter, idx + 1, 0)
+        }
+    }
+
+    // Сохраняем позицию прокрутки после каждой остановки скролла
+    LaunchedEffect(listState, isCurrent, page.bookId, page.chapter) {
+        if (!isCurrent) return@LaunchedEffect
+        snapshotFlow { listState.isScrollInProgress }
+            .distinctUntilChanged()
+            .collect { scrolling ->
+                if (!scrolling && verses.isNotEmpty() && pendingScrollRestore == null) {
+                    onScrollPositionChanged(
+                        page.bookId,
+                        page.chapter,
+                        listState.firstVisibleItemIndex,
+                        listState.firstVisibleItemScrollOffset,
+                    )
+                }
+            }
+    }
+
+    // Гарантированно сохраняем позицию курсора при уходе в фон / выходе из приложения
+    DisposableEffect(lifecycleOwner, isCurrent, page.bookId, page.chapter) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP && isCurrent && verses.isNotEmpty()) {
+                onScrollPositionChanged(
+                    page.bookId,
+                    page.chapter,
+                    listState.firstVisibleItemIndex,
+                    listState.firstVisibleItemScrollOffset,
+                )
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 

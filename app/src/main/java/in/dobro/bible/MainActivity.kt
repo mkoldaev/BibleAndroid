@@ -111,6 +111,8 @@ private fun BibleAppRoot(viewModel: BibleViewModel) {
                     meta = meta,
                     loadVerses = viewModel::getVerses,
                     onPageSelected = viewModel::onPageSelected,
+                    onScrollPositionChanged = viewModel::onScrollPositionChanged,
+                    onConsumeScrollRestore = viewModel::consumePendingScrollRestore,
                     onOpenBooks = { showBooks = true },
                     onOpenSearch = { showSearch = true },
                     onOpenAppearance = { showAppearance = true },

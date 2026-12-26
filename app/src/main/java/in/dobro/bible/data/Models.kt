@@ -35,6 +35,13 @@ data class ChapterPage(
     val totalChaptersInBook: Int,
 )
 
+data class ReadingPosition(
+    val bookId: Int = 1,
+    val chapter: Int = 1,
+    val scrollIndex: Int = 0,
+    val scrollOffset: Int = 0,
+)
+
 data class SearchHit(
     val verseId: Int,
     val bookId: Int,

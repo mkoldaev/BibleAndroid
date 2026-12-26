@@ -29,6 +29,7 @@ data class BibleUiState(
     val books: List<Book> = emptyList(),
     val pages: List<ChapterPage> = emptyList(),
     val currentPageIndex: Int = 0,
+    val pendingScrollRestore: Pair<Int, Int>? = null,
     val settings: ReaderSettings = ReaderSettings(),
     val bookmarks: List<Bookmark> = emptyList(),
     val selectedVerseKey: String? = null,
@@ -71,9 +72,19 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
             }
-            val (savedBook, savedChapter) = prefs.loadPosition()
-            val startIndex = pages.indexOfFirst { it.bookId == savedBook && it.chapter == savedChapter }
-                .takeIf { it >= 0 } ?: 0
+            val savedPos = prefs.loadPosition()
+            val startIndex = pages.indexOfFirst {
+                it.bookId == savedPos.bookId && it.chapter == savedPos.chapter
+            }.takeIf { it >= 0 } ?: 0
+
+            val restoreScroll = if (
+                startIndex >= 0 &&
+                (savedPos.scrollIndex > 0 || savedPos.scrollOffset > 0)
+            ) {
+                savedPos.scrollIndex to savedPos.scrollOffset
+            } else {
+                null
+            }
 
             _uiState.update {
                 it.copy(
@@ -82,6 +93,7 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
                     books = books,
                     pages = pages,
                     currentPageIndex = startIndex,
+                    pendingScrollRestore = restoreScroll,
                 )
             }
         }
@@ -104,18 +116,29 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onPageSelected(index: Int) {
-        val pages = _uiState.value.pages
-        val page = pages.getOrNull(index) ?: return
-        prefs.savePosition(page.bookId, page.chapter)
-        _uiState.update { state ->
-            val clearHighlight = state.currentPageIndex != index
-            state.copy(
+        val state = _uiState.value
+        val page = state.pages.getOrNull(index) ?: return
+        if (state.currentPageIndex == index) return
+        prefs.savePosition(page.bookId, page.chapter, scrollIndex = 0, scrollOffset = 0)
+        _uiState.update { cur ->
+            cur.copy(
                 currentPageIndex = index,
-                selectedVerseKey = if (clearHighlight) null else state.selectedVerseKey,
-                highlightVerseNumber = if (clearHighlight) null else state.highlightVerseNumber,
-                highlightTerms = if (clearHighlight) emptyList() else state.highlightTerms,
+                pendingScrollRestore = null,
+                selectedVerseKey = null,
+                highlightVerseNumber = null,
+                highlightTerms = emptyList(),
             )
         }
+    }
+
+    fun onScrollPositionChanged(bookId: Int, chapter: Int, scrollIndex: Int, scrollOffset: Int) {
+        val current = _uiState.value.currentPage ?: return
+        if (current.bookId != bookId || current.chapter != chapter) return
+        prefs.savePosition(bookId, chapter, scrollIndex, scrollOffset)
+    }
+
+    fun consumePendingScrollRestore() {
+        _uiState.update { it.copy(pendingScrollRestore = null) }
     }
 
     fun navigateTo(
@@ -126,10 +149,12 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
     ): Int {
         val idx = _uiState.value.pages.indexOfFirst { it.bookId == bookId && it.chapter == chapter }
         if (idx < 0) return _uiState.value.currentPageIndex
-        prefs.savePosition(bookId, chapter)
+        val initialIdx = if (highlightVerse != null) highlightVerse else 0
+        prefs.savePosition(bookId, chapter, scrollIndex = initialIdx, scrollOffset = 0)
         _uiState.update {
             it.copy(
                 currentPageIndex = idx,
+                pendingScrollRestore = null,
                 selectedVerseKey = null,
                 highlightVerseNumber = highlightVerse,
                 highlightTerms = highlightTerms,
