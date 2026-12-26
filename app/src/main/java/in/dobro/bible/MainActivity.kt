@@ -44,6 +44,18 @@ class MainActivity : ComponentActivity() {
             BibleAppRoot(viewModel = viewModel)
         }
     }
+
+    override fun onStop() {
+        super.onStop()
+        viewModel.flushPendingSettings()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN) {
+            viewModel.onTrimMemory()
+        }
+    }
 }
 
 @Composable

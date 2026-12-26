@@ -538,7 +538,7 @@ private fun ChapterPageView(
         contentPadding = PaddingValues(top = 20.dp, bottom = 48.dp),
     ) {
         // Строгий книжный заголовок главы
-        item(key = "header_${page.bookId}_${page.chapter}") {
+        item(key = "header_${page.bookId}_${page.chapter}", contentType = "header") {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -577,7 +577,7 @@ private fun ChapterPageView(
             }
         }
 
-        items(verses, key = { it.id }) { verse ->
+        items(verses, key = { it.id }, contentType = { "verse" }) { verse ->
             val vKey = "${page.bookId}:${page.chapter}:${verse.verse}"
             val isSelected = selectedVerseKey == vKey
             val isHighlighted = highlightVerseNumber == verse.verse

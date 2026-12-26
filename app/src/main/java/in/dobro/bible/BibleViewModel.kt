@@ -58,8 +58,10 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
     )
     val uiState: StateFlow<BibleUiState> = _uiState.asStateFlow()
 
-    private val chapterCache = LinkedHashMap<Pair<Int, Int>, List<Verse>>(24, 0.75f, true)
+    private val chapterCache = LinkedHashMap<Pair<Int, Int>, List<Verse>>(10, 0.75f, true)
     private var searchJob: Job? = null
+    private var saveSettingsJob: Job? = null
+    private var settingsDirty: Boolean = false
 
     init {
         viewModelScope.launch {
@@ -106,13 +108,30 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
         }
         val loaded = repository.loadChapter(bookId, chapter)
         synchronized(chapterCache) {
-            if (chapterCache.size > 30) {
+            if (chapterCache.size >= MAX_CACHED_CHAPTERS) {
                 val eldest = chapterCache.entries.firstOrNull()?.key
                 if (eldest != null) chapterCache.remove(eldest)
             }
             chapterCache[key] = loaded
         }
         return loaded
+    }
+
+    fun onTrimMemory() {
+        synchronized(chapterCache) {
+            chapterCache.clear()
+        }
+        viewModelScope.launch {
+            repository.shrinkMemory()
+        }
+    }
+
+    fun flushPendingSettings() {
+        saveSettingsJob?.cancel()
+        if (settingsDirty) {
+            settingsDirty = false
+            prefs.saveSettings(_uiState.value.settings)
+        }
     }
 
     fun onPageSelected(index: Int) {
@@ -241,30 +260,45 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
 
     fun updateFontSize(sizeSp: Float) {
         val clamped = sizeSp.coerceIn(ReaderSettings.MIN_FONT_SIZE_SP, ReaderSettings.MAX_FONT_SIZE_SP)
-        updateSettings { it.copy(fontSizeSp = clamped) }
+        updateSettings(debounced = true) { it.copy(fontSizeSp = clamped) }
     }
 
     fun updateFontFamily(family: ReaderFontFamily) {
-        updateSettings { it.copy(fontFamily = family) }
+        updateSettings(debounced = false) { it.copy(fontFamily = family) }
     }
 
     fun updateLineSpacing(multiplier: Float) {
-        updateSettings { it.copy(lineHeightMultiplier = multiplier) }
+        updateSettings(debounced = false) { it.copy(lineHeightMultiplier = multiplier) }
     }
 
     fun updateThemeMode(mode: ReaderThemeMode) {
-        updateSettings { it.copy(themeMode = mode) }
+        updateSettings(debounced = false) { it.copy(themeMode = mode) }
     }
 
     fun resetAppearance() {
-        updateSettings { ReaderSettings() }
+        updateSettings(debounced = false) { ReaderSettings() }
     }
 
-    private fun updateSettings(transform: (ReaderSettings) -> ReaderSettings) {
+    private fun updateSettings(debounced: Boolean, transform: (ReaderSettings) -> ReaderSettings) {
+        var updated: ReaderSettings? = null
         _uiState.update { state ->
-            val updated = transform(state.settings)
-            prefs.saveSettings(updated)
-            state.copy(settings = updated)
+            transform(state.settings).also {
+                updated = it
+            }.let { state.copy(settings = it) }
+        }
+        val toSave = updated ?: return
+        if (debounced) {
+            settingsDirty = true
+            saveSettingsJob?.cancel()
+            saveSettingsJob = viewModelScope.launch {
+                delay(250)
+                settingsDirty = false
+                prefs.saveSettings(toSave)
+            }
+        } else {
+            saveSettingsJob?.cancel()
+            settingsDirty = false
+            prefs.saveSettings(toSave)
         }
     }
 
@@ -307,6 +341,11 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         super.onCleared()
+        flushPendingSettings()
         repository.close()
+    }
+
+    private companion object {
+        const val MAX_CACHED_CHAPTERS = 8
     }
 }

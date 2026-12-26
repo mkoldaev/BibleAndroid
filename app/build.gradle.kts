@@ -57,6 +57,19 @@ val ksAlias: String? = System.getenv("KEY_ALIAS") ?: signingProps.getProperty("k
 val ksKeyPass: String? = System.getenv("KEY_PASSWORD") ?: signingProps.getProperty("keyPassword")
 val hasReleaseSigning = !ksPath.isNullOrBlank() && !ksPass.isNullOrBlank() && !ksAlias.isNullOrBlank()
 
+// Маппинг нестандартных кодов из BibleXML в Android BCP-47 locale для фильтрации ресурсов
+val androidLocaleMap = mapOf(
+    "ara" to "ar",
+    "heb" to "iw",
+    "hin" to "hi",
+    "jap" to "ja",
+    "du" to "nl",
+    "gr" to "el",
+    "tam" to "ta",
+)
+val resolvedAndroidLocale = androidLocaleMap[targetLang]
+    ?: targetLang.takeIf { it.matches(Regex("^[a-z]{2,3}$")) }
+
 android {
     namespace = "in.dobro.bible"
     compileSdk = 35
@@ -67,6 +80,9 @@ android {
         targetSdk = 35
         versionCode = resolvedVersionCode
         versionName = resolvedVersionName
+
+        // Оставляем системные ресурсы только для выбранного языка (+ en как fallback)
+        resourceConfigurations += listOfNotNull("en", resolvedAndroidLocale).distinct()
 
         resValue("string", "app_name", escapeAndroidString(resolvedAppName))
         buildConfigField("String", "BIBLE_LANG", "\"$targetLang\"")
