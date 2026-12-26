@@ -161,9 +161,9 @@ def parse_readme_table(readme: str) -> list[dict]:
         native_name = nm.group(1).strip() if nm else lang_label
         russian_name = re.sub(r"\s*\([^)]+\)\s*$", "", lang_label).strip()
 
-        # Безопасный суффикс для applicationId (только [a-z0-9])
+        # Безопасный суффикс для applicationId (только [a-z0-9]) под новый домен theholybible.site
         pkg_suffix = re.sub(r"[^a-z0-9]", "", code.lower())
-        app_id = f"in.dobro.{pkg_suffix}bible"
+        app_id = f"site.theholybible.{pkg_suffix}bible"
 
         icon_label = ICON_LABELS.get(code, translation.split("(")[0].strip()[:14] or native_name[:12])
 

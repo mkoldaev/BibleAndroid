@@ -47,7 +47,7 @@ def build_one(
         db_cmd += ["--xml-dir", xml_dir]
     subprocess.run(db_cmd, check=True)
 
-    # 2. Генерируем иконки
+    # 2. Генерируем иконки и Feature Graphic (1024x500) для Google Play
     icon_cmd = [
         sys.executable,
         str(repo_root / "tools" / "generate_icon.py"),
@@ -56,6 +56,14 @@ def build_one(
         "--play-icon", str(dist_dir / "play_icon_512.png"),
     ]
     subprocess.run(icon_cmd, check=True)
+
+    fg_cmd = [
+        sys.executable,
+        str(repo_root / "tools" / "generate_feature_graphic.py"),
+        "--lang", lang,
+        "--output", str(dist_dir / "feature_graphic_1024x500.png"),
+    ]
+    subprocess.run(fg_cmd, check=True)
 
     # 3. Запускаем Gradle
     tasks = []
