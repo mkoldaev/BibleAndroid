@@ -25,7 +25,6 @@ google-services.json
 # Generated caches & artifacts
 .cache/
 dist/
-app/src/main/assets/bible.db
 __pycache__/
 *.pyc
 .DS_Store
