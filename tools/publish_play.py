@@ -117,8 +117,21 @@ def build_listing_texts(entry: dict) -> tuple[str, str, str]:
             "Сайт проекта: https://theholybible.site"
         )
     else:
-        title = f"{icon_label} ({native})"[:30]
-        short_desc = f"Offline Holy Bible in {native} ({translation}). Instant full-text search, no ads."[:80]
+        title = f"{icon_label} ({native})"
+        if len(title) > 30:
+            # Убираем повторение/длинную приставку, чтобы не обрывать скобку
+            short_native = native.split()[-1] if " " in native else native
+            alt = f"{icon_label} ({short_native})"
+            title = alt if len(alt) <= 30 else icon_label[:30]
+        cand1 = f"Offline Holy Bible in {native} ({translation}). Instant search, no ads."
+        cand2 = f"Offline Holy Bible in {native}. Instant full-text search, no ads."
+        cand3 = f"Offline Holy Bible in {native}. Full-text search, no ads."
+        if len(cand1) <= 80:
+            short_desc = cand1
+        elif len(cand2) <= 80:
+            short_desc = cand2
+        else:
+            short_desc = cand3[:80]
         full_desc = (
             f"Complete offline Holy Bible in {native} — {translation} (all 66 books of the Old and New Testament).\n\n"
             "Features:\n"
