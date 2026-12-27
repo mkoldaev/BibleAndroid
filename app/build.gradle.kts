@@ -8,7 +8,7 @@ plugins {
 }
 
 // Выбранный язык сборки: -PLANG=ru (по умолчанию ru)
-val targetLang: String = (project.findProperty("LANG") as String?)?.trim()?.ifEmpty { null } ?: "ru"
+val targetLang: String = (project.findProperty("LANG") as String?)?.trim()?.ifEmpty { null } ?: "ig"
 
 // Читаем метаданные выбранного языка из config/languages.json
 @Suppress("UNCHECKED_CAST")
