@@ -1,104 +1,50 @@
-# BibleAndroid — Автономная Библия для Android на 110 языках
+# Библїа (Android) — Словѣ́ньскъ (`cu`)
 
-Единая кодовая база на **Kotlin + Jetpack Compose (Material 3)** с предсобранным полнотекстовым поиском **SQLite FTS5** (`androidx.sqlite:sqlite-bundled`) для 110 отдельных автономных приложений Библии из [mkoldaev/BibleXML](https://github.com/mkoldaev/BibleXML).
+Аѵтономна Библїа длѧ Android (Kotlin + Jetpack Compose + SQLite FTS5), собранна иꙁъ BibleXML.
 
-Каждый из **110 языков** оформлен в собственной готовой к сборке ветке (`git checkout <lang>`) с встроенной базой текста (`app/src/main/assets/bible.db`), нативной иконкой, настроенным `applicationId` (`site.theholybible.<lang>bible`) и локализованным `README.md` на соответствующем языке.
+- **Кодъ ѧзыка**: `cu`
+- **Пакетъ Android**: `site.theholybible.cubible`
+- **Вѣтвь Git**: [`cu`](https://github.com/mkoldaev/BibleAndroid/tree/cu)
+- **Страны**: Россия, Беларусь, Украина, Сербия
+- **Глаголющїи**: богослуж.
+- **Преводъ**: Елизаветинская Библия (1757)
+- **Составъ**: **66 книгъ**, **1192 главъ**, **31 307 стиховъ**
+- **Сайтъ**: [theholybible.site](https://theholybible.site)
+- **Политика конфиденцїальности**: [theholybible.site/privacy.html](https://theholybible.site/privacy.html)
 
-- **Сайт проекта**: [theholybible.site](https://theholybible.site)
-- **Политика конфиденциальности**: [theholybible.site/privacy.html](https://theholybible.site/privacy.html)
+## Главныѧ свойства
 
-## Ключевые особенности
+- Книжный ѻбликъ: 4 вида (Аѵто, Хартїѧ `#FAF8F4`, Свѣтлый `#FFFFFF`, Темный `#141414`), шрифтъ `21 pt` (`14..40 pt`), ꙁакладки, копїрованїе и передача стиховъ, сохраненїе мѣста чтенїѧ, поддєржа RTL.
+- Скорое аѵтономное взысканїе по всєму тєксту (SQLite FTS5 + BM25): готовый оукаꙁатель (`0 мс`), точныѧ реченїѧ, фильтръ по книгѣ или Ꙁавѣту.
+- 100% беꙁъ сѣти: **0 раꙁрѣшенїй** въ `AndroidManifest.xml`, Android 16 (`targetSdk = 36`, `minSdk = 24`), 16 KB page size, Edge-to-edge, AAB.
 
-- **Строгий книжный минималистичный UI**:
-  - 4 режима темы: **Авто** (Бумага днём / Тёмная ночью), **Бумага** (`#FAF8F4`), **Светлая** (`#FFFFFF`), **Тёмная** (`#141414`).
-  - **Настройка шрифта (`Aa`)**: размер по умолчанию **`21 pt`** (обычный чистый `Sans-Serif`), плавная регулировка **`14..40 pt`** (`A−` / `A+` + слайдер + сброс), переключение **Обычный / Книжный** и межстрочного интервала (`1.4×` / `1.55×` / `1.8×`).
-  - Закладки, копирование и отправка стиха со ссылкой (`Бытие 1:1`), запоминание точной позиции текста (книга, глава, стих/курсор) и шрифта при выходе.
-  - Безрамочные адаптивные иконки с фоном неба и облаков ([icon_bg_sky.jpg](tools/icon_bg_sky.jpg)) и названием на родном языке.
-  - Автоматическая поддержка **RTL** (арабский, иврит, фарси, урду, пушту, сирийский и др.).
-- **Мгновенный офлайн полнотекстовый поиск (SQLite FTS5 + BM25)**:
-  - Индекс строится заранее на этапе сборки (`0 мс` на индексацию при запуске).
-  - Точные фразы в кавычках (`"да будет свет"`), префиксы (`возлюб*`), нормализация `ё → е`, снятие диакритики и огласовок (арабский *харакат*, еврейский *никуд*).
-  - Для языков без пробелов (`zh`, `jap`, `ko`, `th`, `km`, `lo`, `my`) используется FTS5 **`trigram`** + автоматический fallback для коротких запросов в 1–2 иероглифа.
-  - Фильтр области поиска: *Вся Библия / Ветхий Завет / Новый Завет / Текущая книга*, подсветка совпадений в списке и в тексте главы.
-- **100% офлайн и приватность**: **0 разрешений** в `AndroidManifest.xml` (даже `INTERNET` не требуется), полная совместимость с требованиями Google Play (**Android 16**, `compileSdk = 36`, `targetSdk = 36`, `minSdk = 24`, 16 KB page size, Edge-to-edge, AAB).
+## Движенїѧ чтенїѧ
 
-## Жесты чтения
-
-| Жест | Действие |
+| Движенїе | Дѣйствїе |
 |---|---|
-| 1 палец свайп **влево** (`←`) | Следующая глава |
-| 1 палец свайп **вправо** (`→`) | Предыдущая глава |
-| 2 пальца свайп **влево** (`←`) | Следующая книга |
-| 2 пальца свайп **вправо** (`→`) | Предыдущая книга |
-| 2 пальца **развести / свести** | Увеличить / уменьшить шрифт (`14..40 pt`) |
+| 1 перстъ влѣво (`←`) | Слѣдующаѧ глава |
+| 1 перстъ вправо (`→`) | Предъидущаѧ глава |
+| 2 перста влѣво (`←`) | Слѣдующаѧ книга |
+| 2 перста вправо (`→`) | Предъидущаѧ книга |
+| 2 перста раꙁвести / свести | Оувеличити / оумалити шрифтъ (`14..40 pt`) |
 
-## Быстрая сборка для любого из 110 языков
+## Скорое собранїе (Android)
 
-Требуется JDK 17, Android SDK (`platforms;android-36`, `build-tools;36.0.0`) и Python 3 с `pillow`.
-
-### Вариант 1 — Собрать готовую языковую ветку напрямую
+Требуетсѧ JDK 17, Android SDK (`platforms;android-36`, `build-tools;36.0.0`) и Python 3 съ `pillow`.
 
 ```bash
-git clone -b en --single-branch https://github.com/mkoldaev/BibleAndroid.git
+git clone -b cu --single-branch https://github.com/mkoldaev/BibleAndroid.git
 cd BibleAndroid
 ./gradlew assembleRelease bundleRelease
 ```
 
-### Вариант 2 — Собрать любой язык из ветки `main`
+## Карта всего мїра (110 ѧзыкѡвъ)
 
-```bash
-# Собрать русскую версию (APK + AAB)
-python3 tools/build_lang.py --lang ru --apk --aab
+![Карта всего мїра (110 ѧзыкѡвъ)](./world_coverage_110.svg)
 
-# Собрать несколько языков сразу
-python3 tools/build_lang.py --lang en,uk,de,fr,es --apk --aab
+## Вси 110 ѧзыцы проекта (по странамъ)
 
-# Пакетная сборка AAB + графика + 4 скриншота (headless-эмулятор)
-python3 tools/batch_build_and_shots.py --limit 15
-```
-
-Готовые файлы сохраняются в `dist/<lang>/`:
-- `bible-<lang>-release.aab` — пакет для Google Play
-- `bible-<lang>-release.apk` — автономный APK
-- `play_icon_512.png` — иконка 512×512 для карточки в Google Play
-- `feature_graphic_1024x500.png` — баннер 1024×500 для карточки в Google Play
-
-## Подписание release-сборок для Google Play
-
-Скопируйте [.env.example](.env.example) в `.env` (файл `.env` и папка `keys/` находятся в `.gitignore` и никогда не коммитятся в git):
-
-```dotenv
-KEYSTORE_PATH=keys/bible_upload.jks
-KEYSTORE_PASSWORD=your_store_password
-KEY_ALIAS=bible_upload
-KEY_PASSWORD=your_key_password
-```
-
-Создать новый Upload Keystore и экспортировать публичный сертификат (`keys/upload_certificate.pem`):
-
-```bash
-python3 tools/init_keystore.py
-```
-
-## Автоматическая выгрузка обновлений в Google Play (API v3)
-
-```bash
-pip install google-api-python-client google-auth
-
-# Проверка без загрузки
-python3 tools/publish_play.py --service-account play-service-account.json --lang ru,en,de --dry-run
-
-# Загрузка в production
-python3 tools/publish_play.py --service-account play-service-account.json --lang ru,en,de --track production --upload-listing
-```
-
-## Карта охвата мира (110 языков)
-
-![Карта охвата мира (110 языков)](./world_coverage_110.svg)
-
-## Все 110 языковых веток проекта (сгруппированы по странам)
-
-| № | Страна | Язык | Код языка | Количество носителей | Глав / Стихов | Ветка | Канонический перевод |
+| № | Страна | Ѩзыкъ | Кодъ ѧзыка | Глаголющїи | Главы / Стихи | Вѣтвь | Преводъ |
 |---:|---|---|---|---:|---:|---|---|
 | 1 | Азербайджан | [Азербайджанский (Azərbaycan)](https://github.com/mkoldaev/BibleAndroid/tree/az) | `az` | ~35 млн | 1189 / 31 057 | [`az`](https://github.com/mkoldaev/BibleAndroid/tree/az) | Müqəddəs Kitab |
 | 2 | Албания, Косово | [Албанский (Shqip)](https://github.com/mkoldaev/BibleAndroid/tree/sq) | `sq` | ~7.5 млн | 1189 / 31 375 | [`sq`](https://github.com/mkoldaev/BibleAndroid/tree/sq) | Bibla Shqip |
@@ -109,43 +55,43 @@ python3 tools/publish_play.py --service-account play-service-account.json --lang
 | 7 | Болгария | [Болгарский (Български)](https://github.com/mkoldaev/BibleAndroid/tree/bg) | `bg` | ~8 млн | 1189 / 31 101 | [`bg`](https://github.com/mkoldaev/BibleAndroid/tree/bg) | Българска Библия (1940) |
 | 8 | Босния и Герцеговина | [Боснийский (Bosanski)](https://github.com/mkoldaev/BibleAndroid/tree/bs) | `bs` | ~2.5 млн | 1189 / 31 103 | [`bs`](https://github.com/mkoldaev/BibleAndroid/tree/bs) | Biblija (Bosanski) |
 | 9 | Бразилия, Португалия, Ангола, Мозамбик | [Португальский (Português)](https://github.com/mkoldaev/BibleAndroid/tree/pt) | `pt` | ~265 млн | 1189 / 31 100 | [`pt`](https://github.com/mkoldaev/BibleAndroid/tree/pt) | João Ferreira de Almeida |
-| 10 | Ватикан | [Латинский (Latina)](https://github.com/mkoldaev/BibleAndroid/tree/la) | `la` | богосл. | 1191 / 31 320 | [`la`](https://github.com/mkoldaev/BibleAndroid/tree/la) | Vulgata |
+| 10 | Ватикан | [Латинский (Latina)](https://github.com/mkoldaev/BibleAndroid/tree/la) | `la` | богослуж. | 1191 / 31 320 | [`la`](https://github.com/mkoldaev/BibleAndroid/tree/la) | Vulgata |
 | 11 | Великобритания | [Валлийский (Cymraeg)](https://github.com/mkoldaev/BibleAndroid/tree/cy) | `cy` | ~0.9 млн | 1189 / 30 764 | [`cy`](https://github.com/mkoldaev/BibleAndroid/tree/cy) | Beibl Cymraeg (2015) |
 | 12 | Великобритания | [Гэльский (Gàidhlig)](https://github.com/mkoldaev/BibleAndroid/tree/gd) | `gd` | ~0.1 млн | 1189 / 31 104 | [`gd`](https://github.com/mkoldaev/BibleAndroid/tree/gd) | Am Bìoball Gàidhlig |
 | 13 | Венгрия | [Венгерский (Magyar)](https://github.com/mkoldaev/BibleAndroid/tree/hu) | `hu` | ~13 млн | 1189 / 31 340 | [`hu`](https://github.com/mkoldaev/BibleAndroid/tree/hu) | Károli Gáspár |
-| 14 | Вьетнам | [Вьетнамский (Tiếng Việt)](https://github.com/mkoldaev/BibleAndroid/tree/vi) | `vi` | ~86 млн | 1189 / 31 375 | [`vi`](https://github.com/mkoldaev/BibleAndroid/tree/vi) | Bản Truyền Thống (1934) |
-| 15 | Гаити | [Гаитянский (Kreyòl)](https://github.com/mkoldaev/BibleAndroid/tree/ht) | `ht` | ~12 млн | 1189 / 31 103 | [`ht`](https://github.com/mkoldaev/BibleAndroid/tree/ht) | Bib La (BSA) |
-| 16 | Германия, Австрия, Швейцария | [Немецкий (Deutsch)](https://github.com/mkoldaev/BibleAndroid/tree/de) | `de` | ~130 млн | 1189 / 31 077 | [`de`](https://github.com/mkoldaev/BibleAndroid/tree/de) | Lutherbibel |
-| 17 | Греция, Кипр | [Греческий (Ελληνικά)](https://github.com/mkoldaev/BibleAndroid/tree/gr) | `gr` | ~13.5 млн | 1189 / 31 102 | [`gr`](https://github.com/mkoldaev/BibleAndroid/tree/gr) | Vamvas |
-| 18 | Грузия | [Грузинский (ქართული)](https://github.com/mkoldaev/BibleAndroid/tree/ka) | `ka` | ~4 млн | 1191 / 31 319 | [`ka`](https://github.com/mkoldaev/BibleAndroid/tree/ka) | Georgian Patriarchate |
-| 19 | Дания, Гренландия | [Датский (Dansk)](https://github.com/mkoldaev/BibleAndroid/tree/da) | `da` | ~6 млн | 1189 / 31 375 | [`da`](https://github.com/mkoldaev/BibleAndroid/tree/da) | Dansk Bibel (1931/1933) |
-| 20 | Египет, Саудовская Аравия, Ирак, Марокко | [Арабский (العربية)](https://github.com/mkoldaev/BibleAndroid/tree/ara) | `ara` | ~380 млн | 1189 / 31 102 | [`ara`](https://github.com/mkoldaev/BibleAndroid/tree/ara) | Smith & Van Dyke |
-| 21 | Зимбабве, Мозамбик | [Шона (chiShona)](https://github.com/mkoldaev/BibleAndroid/tree/sn) | `sn` | ~14 млн | 1189 / 31 104 | [`sn`](https://github.com/mkoldaev/BibleAndroid/tree/sn) | Bhaibheri Dzvene (1949) |
-| 22 | Израиль | [Иврит (עברית)](https://github.com/mkoldaev/BibleAndroid/tree/heb) | `heb` | ~9.5 млн | 1189 / 31 102 | [`heb`](https://github.com/mkoldaev/BibleAndroid/tree/heb) | Masoretic OT + NT |
-| 23 | Индонезия | [Индонезийский (Bahasa Indonesia)](https://github.com/mkoldaev/BibleAndroid/tree/id) | `id` | ~200 млн | 1189 / 31 172 | [`id`](https://github.com/mkoldaev/BibleAndroid/tree/id) | Alkitab Indonesia (TL) |
-| 24 | Индонезия | [Яванский (Basa Jawa)](https://github.com/mkoldaev/BibleAndroid/tree/jv) | `jv` | ~80 млн | 1189 / 31 172 | [`jv`](https://github.com/mkoldaev/BibleAndroid/tree/jv) | Kitab Suci (LAI) |
-| 25 | Индонезия | [Сунданский (Basa Sunda)](https://github.com/mkoldaev/BibleAndroid/tree/su) | `su` | ~42 млн | 1189 / 30 247 | [`su`](https://github.com/mkoldaev/BibleAndroid/tree/su) | Kitab Suci (LAI) |
-| 26 | Иран, Афганистан | [Персидский (فارسی)](https://github.com/mkoldaev/BibleAndroid/tree/fa) | `fa` | ~110 млн | 1189 / 31 052 | [`fa`](https://github.com/mkoldaev/BibleAndroid/tree/fa) | Tarjumeh-ye Qadim |
-| 27 | Ирландия | [Ирландский (Gaeilge)](https://github.com/mkoldaev/BibleAndroid/tree/ga) | `ga` | ~1.8 млн | 1189 / 31 102 | [`ga`](https://github.com/mkoldaev/BibleAndroid/tree/ga) | An Bíobla Naofa (1817) |
-| 28 | Исландия | [Исландский (Íslenska)](https://github.com/mkoldaev/BibleAndroid/tree/is) | `is` | ~0.38 млн | 1189 / 31 383 | [`is`](https://github.com/mkoldaev/BibleAndroid/tree/is) | Íslenska Biblían (1981) |
-| 29 | Испания, Андорра | [Каталанский (Català)](https://github.com/mkoldaev/BibleAndroid/tree/ca) | `ca` | ~10 млн | 1189 / 31 012 | [`ca`](https://github.com/mkoldaev/BibleAndroid/tree/ca) | Bíblia Catalana Interconfessional |
-| 30 | Испания, Мексика, Аргентина, Колумбия | [Испанский (Español)](https://github.com/mkoldaev/BibleAndroid/tree/es) | `es` | ~560 млн | 1189 / 31 056 | [`es`](https://github.com/mkoldaev/BibleAndroid/tree/es) | Reina-Valera |
-| 31 | Испания, Франция | [Баскский (Euskara)](https://github.com/mkoldaev/BibleAndroid/tree/eu) | `eu` | ~0.8 млн | 1189 / 30 846 | [`eu`](https://github.com/mkoldaev/BibleAndroid/tree/eu) | Elizen Arteko Biblia (2008) |
-| 32 | Испания | [Галисийский (Galego)](https://github.com/mkoldaev/BibleAndroid/tree/gl) | `gl` | ~2.4 млн | 1188 / 31 280 | [`gl`](https://github.com/mkoldaev/BibleAndroid/tree/gl) | A Biblia Galega (SEPT) |
-| 33 | Италия, Швейцария | [Итальянский (Italiano)](https://github.com/mkoldaev/BibleAndroid/tree/it) | `it` | ~68 млн | 1189 / 31 102 | [`it`](https://github.com/mkoldaev/BibleAndroid/tree/it) | Riveduta / Diodati |
-| 34 | Казахстан | [Казахский (Қазақша)](https://github.com/mkoldaev/BibleAndroid/tree/kk) | `kk` | ~16 млн | 1189 / 31 062 | [`kk`](https://github.com/mkoldaev/BibleAndroid/tree/kk) | Киелі Кітап |
-| 35 | Камбоджа | [Кхмерский (ភាសាខ្មែរ)](https://github.com/mkoldaev/BibleAndroid/tree/km) | `km` | ~18 млн | 1189 / 31 102 | [`km`](https://github.com/mkoldaev/BibleAndroid/tree/km) | Khmer Standard Version (2005) |
-| 36 | Киргизия | [Киргизский (Кыргызча)](https://github.com/mkoldaev/BibleAndroid/tree/ky) | `ky` | ~5 млн | 1189 / 31 129 | [`ky`](https://github.com/mkoldaev/BibleAndroid/tree/ky) | Ыйык Китеп (2004) |
-| 37 | Китай, Казахстан | [Уйгурский (ئۇيغۇرچە)](https://github.com/mkoldaev/BibleAndroid/tree/ug) | `ug` | ~13 млн | 1189 / 30 779 | [`ug`](https://github.com/mkoldaev/BibleAndroid/tree/ug) | Муқәддәс Китап |
-| 38 | Китай, Тайвань, Сингапур | [Китайский (中文)](https://github.com/mkoldaev/BibleAndroid/tree/zh) | `zh` | ~1 140 млн | 1189 / 31 032 | [`zh`](https://github.com/mkoldaev/BibleAndroid/tree/zh) | 和合本 (CUV) |
-| 39 | Конго - Киншаса, Конго - Браззавиль | [Лингала (Lingála)](https://github.com/mkoldaev/BibleAndroid/tree/ln) | `ln` | ~40 млн | 1188 / 31 148 | [`ln`](https://github.com/mkoldaev/BibleAndroid/tree/ln) | Biblia Lingala (2020) |
-| 40 | Лаос | [Лаосский (ພາສາລາວ)](https://github.com/mkoldaev/BibleAndroid/tree/lo) | `lo` | ~7 млн | 1189 / 30 468 | [`lo`](https://github.com/mkoldaev/BibleAndroid/tree/lo) | Lao Revised Version (2012) |
-| 41 | Латвия | [Латышский (Latviešu)](https://github.com/mkoldaev/BibleAndroid/tree/lv) | `lv` | ~1.8 млн | 1188 / 31 146 | [`lv`](https://github.com/mkoldaev/BibleAndroid/tree/lv) | Latviešu Bībele (1965) |
-| 42 | Литва | [Литовский (Lietuvių)](https://github.com/mkoldaev/BibleAndroid/tree/lt) | `lt` | ~3 млн | 1189 / 31 374 | [`lt`](https://github.com/mkoldaev/BibleAndroid/tree/lt) | Lietuviška Biblija |
-| 43 | Мадагаскар | [Малагасийский (Malagasy)](https://github.com/mkoldaev/BibleAndroid/tree/mg) | `mg` | ~25 млн | 1188 / 30 951 | [`mg`](https://github.com/mkoldaev/BibleAndroid/tree/mg) | Ny Baiboly (1865) |
-| 44 | Малайзия, Бруней-Даруссалам, Сингапур | [Малайский (Bahasa Melayu)](https://github.com/mkoldaev/BibleAndroid/tree/ms) | `ms` | ~30 млн | 1189 / 31 074 | [`ms`](https://github.com/mkoldaev/BibleAndroid/tree/ms) | Alkitab Berita Baik (1996) |
-| 45 | Мальта | [Мальтийский (Malti)](https://github.com/mkoldaev/BibleAndroid/tree/mt) | `mt` | ~0.5 млн | 1191 / 31 416 | [`mt`](https://github.com/mkoldaev/BibleAndroid/tree/mt) | Il-Bibbja (GBM) |
-| 46 | Международный | [Эсперанто (Esperanto)](https://github.com/mkoldaev/BibleAndroid/tree/eo) | `eo` | ~2 млн | 1189 / 31 102 | [`eo`](https://github.com/mkoldaev/BibleAndroid/tree/eo) | Londona Biblio (1926) |
+| 14 | Вселенскїй | [Эсперанто (Esperanto)](https://github.com/mkoldaev/BibleAndroid/tree/eo) | `eo` | ~2 млн | 1189 / 31 102 | [`eo`](https://github.com/mkoldaev/BibleAndroid/tree/eo) | Londona Biblio (1926) |
+| 15 | Вьетнам | [Вьетнамский (Tiếng Việt)](https://github.com/mkoldaev/BibleAndroid/tree/vi) | `vi` | ~86 млн | 1189 / 31 375 | [`vi`](https://github.com/mkoldaev/BibleAndroid/tree/vi) | Bản Truyền Thống (1934) |
+| 16 | Гаити | [Гаитянский (Kreyòl)](https://github.com/mkoldaev/BibleAndroid/tree/ht) | `ht` | ~12 млн | 1189 / 31 103 | [`ht`](https://github.com/mkoldaev/BibleAndroid/tree/ht) | Bib La (BSA) |
+| 17 | Германия, Австрия, Швейцария | [Немецкий (Deutsch)](https://github.com/mkoldaev/BibleAndroid/tree/de) | `de` | ~130 млн | 1189 / 31 077 | [`de`](https://github.com/mkoldaev/BibleAndroid/tree/de) | Lutherbibel |
+| 18 | Греция, Кипр | [Греческий (Ελληνικά)](https://github.com/mkoldaev/BibleAndroid/tree/gr) | `gr` | ~13.5 млн | 1189 / 31 102 | [`gr`](https://github.com/mkoldaev/BibleAndroid/tree/gr) | Vamvas |
+| 19 | Грузия | [Грузинский (ქართული)](https://github.com/mkoldaev/BibleAndroid/tree/ka) | `ka` | ~4 млн | 1191 / 31 319 | [`ka`](https://github.com/mkoldaev/BibleAndroid/tree/ka) | Georgian Patriarchate |
+| 20 | Дания, Гренландия | [Датский (Dansk)](https://github.com/mkoldaev/BibleAndroid/tree/da) | `da` | ~6 млн | 1189 / 31 375 | [`da`](https://github.com/mkoldaev/BibleAndroid/tree/da) | Dansk Bibel (1931/1933) |
+| 21 | Египет, Саудовская Аравия, Ирак, Марокко | [Арабский (العربية)](https://github.com/mkoldaev/BibleAndroid/tree/ara) | `ara` | ~380 млн | 1189 / 31 102 | [`ara`](https://github.com/mkoldaev/BibleAndroid/tree/ara) | Smith & Van Dyke |
+| 22 | Зимбабве, Мозамбик | [Шона (chiShona)](https://github.com/mkoldaev/BibleAndroid/tree/sn) | `sn` | ~14 млн | 1189 / 31 104 | [`sn`](https://github.com/mkoldaev/BibleAndroid/tree/sn) | Bhaibheri Dzvene (1949) |
+| 23 | Израиль | [Иврит (עברית)](https://github.com/mkoldaev/BibleAndroid/tree/heb) | `heb` | ~9.5 млн | 1189 / 31 102 | [`heb`](https://github.com/mkoldaev/BibleAndroid/tree/heb) | Masoretic OT + NT |
+| 24 | Индонезия | [Индонезийский (Bahasa Indonesia)](https://github.com/mkoldaev/BibleAndroid/tree/id) | `id` | ~200 млн | 1189 / 31 172 | [`id`](https://github.com/mkoldaev/BibleAndroid/tree/id) | Alkitab Indonesia (TL) |
+| 25 | Индонезия | [Яванский (Basa Jawa)](https://github.com/mkoldaev/BibleAndroid/tree/jv) | `jv` | ~80 млн | 1189 / 31 172 | [`jv`](https://github.com/mkoldaev/BibleAndroid/tree/jv) | Kitab Suci (LAI) |
+| 26 | Индонезия | [Сунданский (Basa Sunda)](https://github.com/mkoldaev/BibleAndroid/tree/su) | `su` | ~42 млн | 1189 / 30 247 | [`su`](https://github.com/mkoldaev/BibleAndroid/tree/su) | Kitab Suci (LAI) |
+| 27 | Иран, Афганистан | [Персидский (فارسی)](https://github.com/mkoldaev/BibleAndroid/tree/fa) | `fa` | ~110 млн | 1189 / 31 052 | [`fa`](https://github.com/mkoldaev/BibleAndroid/tree/fa) | Tarjumeh-ye Qadim |
+| 28 | Ирландия | [Ирландский (Gaeilge)](https://github.com/mkoldaev/BibleAndroid/tree/ga) | `ga` | ~1.8 млн | 1189 / 31 102 | [`ga`](https://github.com/mkoldaev/BibleAndroid/tree/ga) | An Bíobla Naofa (1817) |
+| 29 | Исландия | [Исландский (Íslenska)](https://github.com/mkoldaev/BibleAndroid/tree/is) | `is` | ~0.38 млн | 1189 / 31 383 | [`is`](https://github.com/mkoldaev/BibleAndroid/tree/is) | Íslenska Biblían (1981) |
+| 30 | Испания, Андорра | [Каталанский (Català)](https://github.com/mkoldaev/BibleAndroid/tree/ca) | `ca` | ~10 млн | 1189 / 31 012 | [`ca`](https://github.com/mkoldaev/BibleAndroid/tree/ca) | Bíblia Catalana Interconfessional |
+| 31 | Испания, Мексика, Аргентина, Колумбия | [Испанский (Español)](https://github.com/mkoldaev/BibleAndroid/tree/es) | `es` | ~560 млн | 1189 / 31 056 | [`es`](https://github.com/mkoldaev/BibleAndroid/tree/es) | Reina-Valera |
+| 32 | Испания, Франция | [Баскский (Euskara)](https://github.com/mkoldaev/BibleAndroid/tree/eu) | `eu` | ~0.8 млн | 1189 / 30 846 | [`eu`](https://github.com/mkoldaev/BibleAndroid/tree/eu) | Elizen Arteko Biblia (2008) |
+| 33 | Испания | [Галисийский (Galego)](https://github.com/mkoldaev/BibleAndroid/tree/gl) | `gl` | ~2.4 млн | 1188 / 31 280 | [`gl`](https://github.com/mkoldaev/BibleAndroid/tree/gl) | A Biblia Galega (SEPT) |
+| 34 | Италия, Швейцария | [Итальянский (Italiano)](https://github.com/mkoldaev/BibleAndroid/tree/it) | `it` | ~68 млн | 1189 / 31 102 | [`it`](https://github.com/mkoldaev/BibleAndroid/tree/it) | Riveduta / Diodati |
+| 35 | Казахстан | [Казахский (Қазақша)](https://github.com/mkoldaev/BibleAndroid/tree/kk) | `kk` | ~16 млн | 1189 / 31 062 | [`kk`](https://github.com/mkoldaev/BibleAndroid/tree/kk) | Киелі Кітап |
+| 36 | Камбоджа | [Кхмерский (ភាសាខ្មែរ)](https://github.com/mkoldaev/BibleAndroid/tree/km) | `km` | ~18 млн | 1189 / 31 102 | [`km`](https://github.com/mkoldaev/BibleAndroid/tree/km) | Khmer Standard Version (2005) |
+| 37 | Киргизия | [Киргизский (Кыргызча)](https://github.com/mkoldaev/BibleAndroid/tree/ky) | `ky` | ~5 млн | 1189 / 31 129 | [`ky`](https://github.com/mkoldaev/BibleAndroid/tree/ky) | Ыйык Китеп (2004) |
+| 38 | Китай, Казахстан | [Уйгурский (ئۇيغۇرچە)](https://github.com/mkoldaev/BibleAndroid/tree/ug) | `ug` | ~13 млн | 1189 / 30 779 | [`ug`](https://github.com/mkoldaev/BibleAndroid/tree/ug) | Муқәддәс Китап |
+| 39 | Китай, Тайвань, Сингапур | [Китайский (中文)](https://github.com/mkoldaev/BibleAndroid/tree/zh) | `zh` | ~1 140 млн | 1189 / 31 032 | [`zh`](https://github.com/mkoldaev/BibleAndroid/tree/zh) | 和合本 (CUV) |
+| 40 | Конго - Киншаса, Конго - Браззавиль | [Лингала (Lingála)](https://github.com/mkoldaev/BibleAndroid/tree/ln) | `ln` | ~40 млн | 1188 / 31 148 | [`ln`](https://github.com/mkoldaev/BibleAndroid/tree/ln) | Biblia Lingala (2020) |
+| 41 | Лаос | [Лаосский (ພາສາລາວ)](https://github.com/mkoldaev/BibleAndroid/tree/lo) | `lo` | ~7 млн | 1189 / 30 468 | [`lo`](https://github.com/mkoldaev/BibleAndroid/tree/lo) | Lao Revised Version (2012) |
+| 42 | Латвия | [Латышский (Latviešu)](https://github.com/mkoldaev/BibleAndroid/tree/lv) | `lv` | ~1.8 млн | 1188 / 31 146 | [`lv`](https://github.com/mkoldaev/BibleAndroid/tree/lv) | Latviešu Bībele (1965) |
+| 43 | Литва | [Литовский (Lietuvių)](https://github.com/mkoldaev/BibleAndroid/tree/lt) | `lt` | ~3 млн | 1189 / 31 374 | [`lt`](https://github.com/mkoldaev/BibleAndroid/tree/lt) | Lietuviška Biblija |
+| 44 | Мадагаскар | [Малагасийский (Malagasy)](https://github.com/mkoldaev/BibleAndroid/tree/mg) | `mg` | ~25 млн | 1188 / 30 951 | [`mg`](https://github.com/mkoldaev/BibleAndroid/tree/mg) | Ny Baiboly (1865) |
+| 45 | Малайзия, Бруней-Даруссалам, Сингапур | [Малайский (Bahasa Melayu)](https://github.com/mkoldaev/BibleAndroid/tree/ms) | `ms` | ~30 млн | 1189 / 31 074 | [`ms`](https://github.com/mkoldaev/BibleAndroid/tree/ms) | Alkitab Berita Baik (1996) |
+| 46 | Мальта | [Мальтийский (Malti)](https://github.com/mkoldaev/BibleAndroid/tree/mt) | `mt` | ~0.5 млн | 1191 / 31 416 | [`mt`](https://github.com/mkoldaev/BibleAndroid/tree/mt) | Il-Bibbja (GBM) |
 | 47 | Монголия, Китай | [Монгольский (Монгол)](https://github.com/mkoldaev/BibleAndroid/tree/mn) | `mn` | ~6 млн | 1189 / 31 104 | [`mn`](https://github.com/mkoldaev/BibleAndroid/tree/mn) | Ариун Библи (2013) |
 | 48 | Мьянма (Бирма) | [Бирманский (မြန်မာဘာသာ)](https://github.com/mkoldaev/BibleAndroid/tree/my) | `my` | ~43 млн | 1189 / 29 046 | [`my`](https://github.com/mkoldaev/BibleAndroid/tree/my) | Judson Bible (1928) |
 | 49 | Непал, Индия, Бутан | [Непальский (नेपाली)](https://github.com/mkoldaev/BibleAndroid/tree/ne) | `ne` | ~25 млн | 1189 / 30 548 | [`ne`](https://github.com/mkoldaev/BibleAndroid/tree/ne) | Nepali Bible (NBS) |
@@ -165,14 +111,14 @@ python3 tools/publish_play.py --service-account play-service-account.json --lang
 | 63 | Россия | [Башкирский (Башҡортса)](https://github.com/mkoldaev/BibleAndroid/tree/ba) | `ba` | ~1.2 млн | 1189 / 30 909 | [`ba`](https://github.com/mkoldaev/BibleAndroid/tree/ba) | Изге Яҙма (2023) |
 | 64 | Россия | [Чеченский (Нохчийн)](https://github.com/mkoldaev/BibleAndroid/tree/ce) | `ce` | ~1.5 млн | 1189 / 31 160 | [`ce`](https://github.com/mkoldaev/BibleAndroid/tree/ce) | Делан Йозанаш |
 | 65 | Россия, Беларусь, Казахстан | [Русский](https://github.com/mkoldaev/BibleAndroid/tree/ru) | `ru` | ~255 млн | 1191 / 31 274 | [`ru`](https://github.com/mkoldaev/BibleAndroid/tree/ru) | Синодальный перевод |
-| 66 | Россия, Беларусь, Украина, Сербия | [Церковнославянский (Словѣ́ньскъ)](https://github.com/mkoldaev/BibleAndroid/tree/cu) | `cu` | богосл. | 1192 / 31 307 | [`cu`](https://github.com/mkoldaev/BibleAndroid/tree/cu) | Елизаветинская Библия (1757) |
+| 66 | Россия, Беларусь, Украина, Сербия | **▶ Церковнославянский (Словѣ́ньскъ)** | `cu` | богослуж. | 1192 / 31 307 | [`cu`](https://github.com/mkoldaev/BibleAndroid/tree/cu) | Елизаветинская Библия (1757) |
 | 67 | Россия | [Татарский (Татарча)](https://github.com/mkoldaev/BibleAndroid/tree/tt) | `tt` | ~5 млн | 1189 / 31 078 | [`tt`](https://github.com/mkoldaev/BibleAndroid/tree/tt) | Изге Язма (2015) |
 | 68 | Россия | [Чувашский (Чӑвашла)](https://github.com/mkoldaev/BibleAndroid/tree/cv) | `cv` | ~1 млн | 1189 / 31 054 | [`cv`](https://github.com/mkoldaev/BibleAndroid/tree/cv) | Сӑваплӑ Ҫыру |
 | 69 | Руанда, Уганда, Конго - Киншаса | [Киньяруанда (Ikinyarwanda)](https://github.com/mkoldaev/BibleAndroid/tree/rw) | `rw` | ~15 млн | 1189 / 31 145 | [`rw`](https://github.com/mkoldaev/BibleAndroid/tree/rw) | Bibiliya Yera (2001) |
 | 70 | Румыния, Молдова | [Румынский (Română)](https://github.com/mkoldaev/BibleAndroid/tree/ro) | `ro` | ~24 млн | 1189 / 31 375 | [`ro`](https://github.com/mkoldaev/BibleAndroid/tree/ro) | Dumitru Cornilescu |
 | 71 | Северная Македония | [Македонский (Македонски)](https://github.com/mkoldaev/BibleAndroid/tree/mk) | `mk` | ~2 млн | 1189 / 31 373 | [`mk`](https://github.com/mkoldaev/BibleAndroid/tree/mk) | Македонска Библија |
 | 72 | Сербия, Черногория, Босния и Герцеговина | [Сербский (Српски)](https://github.com/mkoldaev/BibleAndroid/tree/sr) | `sr` | ~9 млн | 1189 / 31 375 | [`sr`](https://github.com/mkoldaev/BibleAndroid/tree/sr) | Даничић–Караџић |
-| 73 | Сирия, Ирак, Ливан | [Сирийский (ܣܘܪܝܝܐ)](https://github.com/mkoldaev/BibleAndroid/tree/syr) | `syr` | богосл. | 1199 / 33 546 | [`syr`](https://github.com/mkoldaev/BibleAndroid/tree/syr) | Peshitta |
+| 73 | Сирия, Ирак, Ливан | [Сирийский (ܣܘܪܝܝܐ)](https://github.com/mkoldaev/BibleAndroid/tree/syr) | `syr` | богослуж. | 1199 / 33 546 | [`syr`](https://github.com/mkoldaev/BibleAndroid/tree/syr) | Peshitta |
 | 74 | Словакия | [Словацкий (Slovenčina)](https://github.com/mkoldaev/BibleAndroid/tree/sk) | `sk` | ~5.4 млн | 1197 / 31 711 | [`sk`](https://github.com/mkoldaev/BibleAndroid/tree/sk) | Katolícky preklad SSV |
 | 75 | Словения | [Словенский (Slovenščina)](https://github.com/mkoldaev/BibleAndroid/tree/sl) | `sl` | ~2.5 млн | 1189 / 31 102 | [`sl`](https://github.com/mkoldaev/BibleAndroid/tree/sl) | Slovenski standardni prevod |
 | 76 | Соединенные Штаты, Великобритания, Канада, Австралия | [Английский (English)](https://github.com/mkoldaev/BibleAndroid/tree/en) | `en` | ~1 500 млн | 1189 / 31 094 | [`en`](https://github.com/mkoldaev/BibleAndroid/tree/en) | King James Version (KJV) |
