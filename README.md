@@ -1,102 +1,48 @@
-# BibleAndroid — Автономная Библия для Android на 110 языках
+# Библия (Android) — Русский (`ru`)
 
-Единая кодовая база на **Kotlin + Jetpack Compose (Material 3)** с предсобранным полнотекстовым поиском **SQLite FTS5** (`androidx.sqlite:sqlite-bundled`) для 110 отдельных автономных приложений Библии из [mkoldaev/BibleXML](https://github.com/mkoldaev/BibleXML).
+Автономная Библия для Android (Kotlin + Jetpack Compose + SQLite FTS5), собранная из BibleXML.
 
-Каждый из **110 языков** оформлен в собственной готовой к сборке ветке (`git checkout <lang>`) с встроенной базой текста (`app/src/main/assets/bible.db`), нативной иконкой, настроенным `applicationId` (`site.theholybible.<lang>bible`) и локализованным `README.md` на соответствующем языке.
-
-- **Сайт проекта**: [theholybible.site](https://theholybible.site)
+- **Код языка**: `ru`
+- **Пакет Android**: `site.theholybible.rubible`
+- **Ветка Git**: [`ru`](https://github.com/mkoldaev/BibleAndroid/tree/ru)
+- **Страны**: Россия, Беларусь, Казахстан
+- **Количество носителей**: ~255 млн
+- **Канонический перевод**: Синодальный перевод
+- **Состав**: **66 книг**, **1191 глав**, **31 274 стихов**
+- **Сайт**: [theholybible.site](https://theholybible.site)
 - **Политика конфиденциальности**: [theholybible.site/privacy.html](https://theholybible.site/privacy.html)
 
 ## Ключевые особенности
 
-- **Строгий книжный минималистичный UI**:
-  - 4 режима темы: **Авто** (Бумага днём / Тёмная ночью), **Бумага** (`#FAF8F4`), **Светлая** (`#FFFFFF`), **Тёмная** (`#141414`).
-  - **Настройка шрифта (`Aa`)**: размер по умолчанию **`21 pt`** (обычный чистый `Sans-Serif`), плавная регулировка **`14..40 pt`** (`A−` / `A+` + слайдер + сброс), переключение **Обычный / Книжный** и межстрочного интервала (`1.4×` / `1.55×` / `1.8×`).
-  - Закладки, копирование и отправка стиха со ссылкой (`Бытие 1:1`), запоминание точной позиции текста (книга, глава, стих/курсор) и шрифта при выходе.
-  - Безрамочные адаптивные иконки с фоном неба и облаков ([icon_bg_sky.jpg](tools/icon_bg_sky.jpg)) и названием на родном языке.
-  - Автоматическая поддержка **RTL** (арабский, иврит, фарси, урду, пушту, сирийский и др.).
-- **Мгновенный офлайн полнотекстовый поиск (SQLite FTS5 + BM25)**:
-  - Индекс строится заранее на этапе сборки (`0 мс` на индексацию при запуске).
-  - Точные фразы в кавычках (`"да будет свет"`), префиксы (`возлюб*`), нормализация `ё → е`, снятие диакритики и огласовок (арабский *харакат*, еврейский *никуд*).
-  - Для языков без пробелов (`zh`, `jap`, `ko`, `th`, `km`, `lo`, `my`) используется FTS5 **`trigram`** + автоматический fallback для коротких запросов в 1–2 иероглифа.
-  - Фильтр области поиска: *Вся Библия / Ветхий Завет / Новый Завет / Текущая книга*, подсветка совпадений в списке и в тексте главы.
-- **100% офлайн и приватность**: **0 разрешений** в `AndroidManifest.xml` (даже `INTERNET` не требуется), полная совместимость с требованиями Google Play (**Android 16**, `compileSdk = 36`, `targetSdk = 36`, `minSdk = 24`, 16 KB page size, Edge-to-edge, AAB).
+- Строгий книжный минималистичный UI: 4 темы (Авто, Бумага `#FAF8F4`, Светлая `#FFFFFF`, Тёмная `#141414`), шрифт по умолчанию `21 pt` (`14..40 pt`), Обычный / Книжный (`Sans-Serif` / `Serif`), межстрочный интервал (`1.4×` / `1.55×` / `1.8×`), закладки, копирование и отправка стихов, точное сохранение позиции чтения, поддержка RTL.
+- Мгновенный офлайн полнотекстовый поиск (SQLite FTS5 + BM25): предсобранный индекс (`0 мс` при запуске), точные фразы, префиксы, нормализация `ё → е` и снятие диакритики, поддержка `trigram` для CJK/азиатских языков, фильтр по книге и Завету.
+- 100% офлайн и приватность: **0 разрешений** в `AndroidManifest.xml`, Android 16 (`targetSdk = 36`, `minSdk = 24`), 16 KB page size, Edge-to-edge, AAB.
 
 ## Жесты чтения
 
 | Жест | Действие |
 |---|---|
-| 1 палец свайп **влево** (`←`) | Следующая глава |
-| 1 палец свайп **вправо** (`→`) | Предыдущая глава |
-| 2 пальца свайп **влево** (`←`) | Следующая книга |
-| 2 пальца свайп **вправо** (`→`) | Предыдущая книга |
-| 2 пальца **развести / свести** | Увеличить / уменьшить шрифт (`14..40 pt`) |
+| 1 палец свайп влево (`←`) | Следующая глава |
+| 1 палец свайп вправо (`→`) | Предыдущая глава |
+| 2 пальца свайп влево (`←`) | Следующая книга |
+| 2 пальца свайп вправо (`→`) | Предыдущая книга |
+| 2 пальца развести / свести | Увеличить / уменьшить шрифт (`14..40 pt`) |
 
-## Быстрая сборка для любого из 110 языков
+## Быстрая сборка (Android)
 
 Требуется JDK 17, Android SDK (`platforms;android-36`, `build-tools;36.0.0`) и Python 3 с `pillow`.
 
-### Вариант 1 — Собрать готовую языковую ветку напрямую
-
 ```bash
-git clone -b en --single-branch https://github.com/mkoldaev/BibleAndroid.git
+git clone -b ru --single-branch https://github.com/mkoldaev/BibleAndroid.git
 cd BibleAndroid
 ./gradlew assembleRelease bundleRelease
-```
-
-### Вариант 2 — Собрать любой язык из ветки `main`
-
-```bash
-# Собрать русскую версию (APK + AAB)
-python3 tools/build_lang.py --lang ru --apk --aab
-
-# Собрать несколько языков сразу
-python3 tools/build_lang.py --lang en,uk,de,fr,es --apk --aab
-
-# Пакетная сборка AAB + графика + 4 скриншота (headless-эмулятор)
-python3 tools/batch_build_and_shots.py --limit 15
-```
-
-Готовые файлы сохраняются в `dist/<lang>/`:
-- `bible-<lang>-release.aab` — пакет для Google Play
-- `bible-<lang>-release.apk` — автономный APK
-- `play_icon_512.png` — иконка 512×512 для карточки в Google Play
-- `feature_graphic_1024x500.png` — баннер 1024×500 для карточки в Google Play
-
-## Подписание release-сборок для Google Play
-
-Скопируйте [.env.example](.env.example) в `.env` (файл `.env` и папка `keys/` находятся в `.gitignore` и никогда не коммитятся в git):
-
-```dotenv
-KEYSTORE_PATH=keys/bible_upload.jks
-KEYSTORE_PASSWORD=your_store_password
-KEY_ALIAS=bible_upload
-KEY_PASSWORD=your_key_password
-```
-
-Создать новый Upload Keystore и экспортировать публичный сертификат (`keys/upload_certificate.pem`):
-
-```bash
-python3 tools/init_keystore.py
-```
-
-## Автоматическая выгрузка обновлений в Google Play (API v3)
-
-```bash
-pip install google-api-python-client google-auth
-
-# Проверка без загрузки
-python3 tools/publish_play.py --service-account play-service-account.json --lang ru,en,de --dry-run
-
-# Загрузка в production
-python3 tools/publish_play.py --service-account play-service-account.json --lang ru,en,de --track production --upload-listing
 ```
 
 ## Карта охвата мира (110 языков)
 
 ![Карта охвата мира (110 языков)](./world_coverage_110.svg)
 
-## Все 110 языковых веток проекта (сгруппированы по странам)
+## Все 110 языков проекта (сгруппированы по странам)
 
 | № | Страна | Язык | Код языка | Количество носителей | Глав / Стихов | Ветка | Канонический перевод |
 |---:|---|---|---|---:|---:|---|---|
@@ -164,7 +110,7 @@ python3 tools/publish_play.py --service-account play-service-account.json --lang
 | 62 | Республика Корея, КНДР | [Корейский (한국어)](https://github.com/mkoldaev/BibleAndroid/tree/ko) | `ko` | ~82 млн | 1189 / 31 287 | [`ko`](https://github.com/mkoldaev/BibleAndroid/tree/ko) | 개역한글판 (KRV 1961) |
 | 63 | Россия | [Башкирский (Башҡортса)](https://github.com/mkoldaev/BibleAndroid/tree/ba) | `ba` | ~1.2 млн | 1189 / 30 909 | [`ba`](https://github.com/mkoldaev/BibleAndroid/tree/ba) | Изге Яҙма (2023) |
 | 64 | Россия | [Чеченский (Нохчийн)](https://github.com/mkoldaev/BibleAndroid/tree/ce) | `ce` | ~1.5 млн | 1189 / 31 160 | [`ce`](https://github.com/mkoldaev/BibleAndroid/tree/ce) | Делан Йозанаш |
-| 65 | Россия, Беларусь, Казахстан | [Русский](https://github.com/mkoldaev/BibleAndroid/tree/ru) | `ru` | ~255 млн | 1191 / 31 274 | [`ru`](https://github.com/mkoldaev/BibleAndroid/tree/ru) | Синодальный перевод |
+| 65 | Россия, Беларусь, Казахстан | **▶ Русский** | `ru` | ~255 млн | 1191 / 31 274 | [`ru`](https://github.com/mkoldaev/BibleAndroid/tree/ru) | Синодальный перевод |
 | 66 | Россия, Беларусь, Украина, Сербия | [Церковнославянский (Словѣ́ньскъ)](https://github.com/mkoldaev/BibleAndroid/tree/cu) | `cu` | богосл. | 1192 / 31 307 | [`cu`](https://github.com/mkoldaev/BibleAndroid/tree/cu) | Елизаветинская Библия (1757) |
 | 67 | Россия | [Татарский (Татарча)](https://github.com/mkoldaev/BibleAndroid/tree/tt) | `tt` | ~5 млн | 1189 / 31 078 | [`tt`](https://github.com/mkoldaev/BibleAndroid/tree/tt) | Изге Язма (2015) |
 | 68 | Россия | [Чувашский (Чӑвашла)](https://github.com/mkoldaev/BibleAndroid/tree/cv) | `cv` | ~1 млн | 1189 / 31 054 | [`cv`](https://github.com/mkoldaev/BibleAndroid/tree/cv) | Сӑваплӑ Ҫыру |
